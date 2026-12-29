@@ -100,7 +100,7 @@ const overBudget = await call(`/api/approvals/${run.id}`, {
   method: "POST",
   body: JSON.stringify({
     decision: "EDIT",
-    edits: lines.map((l) => (l.sku === "BR05" ? { ...l, qty: 100 } : l)),
+    edits: lines.map((l) => (l.sku === "BR05" ? { ...l, qty: 50 } : l)),
   }),
 });
 const overBudgetBody = await overBudget.json();
@@ -113,8 +113,8 @@ const approve = await call(`/api/approvals/${run.id}`, {
 const done = await approve.json();
 log(approve.status === 200 && done.status === "COMPLETED", `Setujui → ${done.status}: ${done.summary}`);
 log(done.orders.every((o) => o.status === "SENT"), "Semua PO berstatus SENT");
-log(done.orders.every((o) => /^SIM-/.test(o.external_confirmation || "")), `Konfirmasi Supplier Hub: ${done.orders.map((o) => o.external_confirmation).join(", ")}`);
-log(done.orders.every((o) => /^sim-email-/.test(o.email_message_id || "")), "Email PO (mode simulasi lokal) tercatat dengan message id");
+log(done.orders.every((o) => /^(SIM-|SH-)/.test(o.external_confirmation || "")), `Konfirmasi Supplier Hub: ${done.orders.map((o) => o.external_confirmation).join(", ")}`);
+log(done.orders.every((o) => typeof o.email_message_id === "string" && o.email_message_id.length > 0), "Email PO tercatat dengan message id (simulasi atau Resend)");
 log(done.audit_logs.some((a) => a.actor === "HUMAN") && done.audit_logs.some((a) => a.actor === "SYSTEM"), "Audit log mencatat HUMAN + SYSTEM");
 
 const again = await call(`/api/approvals/${run.id}`, {
@@ -126,7 +126,7 @@ log(again.status === 409, "Klik Setujui dua kali → 409 (tidak kirim ulang)");
 const csvRes = await call(`/api/reports/${run.id}?format=csv`);
 const csv = await csvRes.text();
 log(csvRes.status === 200 && /text\/csv/.test(csvRes.headers.get("content-type") || ""), "GET laporan CSV → text/csv");
-log(csv.includes('"BR05","Beras 5 kg","13"') && csv.includes("SIM-"), "CSV memuat item, harga, konfirmasi");
+log(csv.includes('"BR05","Beras 5 kg","13"') && /(SIM-|SH-)/.test(csv), "CSV memuat item, harga, konfirmasi");
 
 const pdfRes = await call(`/api/reports/${run.id}?format=pdf`);
 const pdfBuf = Buffer.from(await pdfRes.arrayBuffer());
