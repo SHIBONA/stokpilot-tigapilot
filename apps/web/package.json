@@ -1,0 +1,40 @@
+{
+  "name": "stokpilot-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StokPilot — agen AI back-office restock UMKM (TigaPilot)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "tsx scripts/seed.ts",
+    "smoke": "node scripts/smoke.mjs",
+    "offline": "node offline.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/public-sans": "^6.0.1",
+    "@fontsource-variable/source-serif-4": "^6.0.2",
+    "@google/genai": "^3.12.0",
+    "next": "^15.5.31",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

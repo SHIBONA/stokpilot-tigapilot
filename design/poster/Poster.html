@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<title>StokPilot | TigaPilot</title>
+<style>
+@font-face{font-family:Public;src:url(public-sans.woff2);font-weight:100 900}
+@font-face{font-family:Serif4;src:url(source-serif-4.woff2);font-weight:200 900}
+*{box-sizing:border-box}
+body{margin:0;width:1080px;background:#f5f2ea;color:#101a26;font:22px/1.32 Public,Arial,sans-serif}
+header,main,footer,section,.title{padding:0 48px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{height:150px;border-bottom:2px solid #d8d3c7}
+small,.label{font:700 18px/1.3 Public;letter-spacing:.08em;text-transform:uppercase}
+#team{margin:7px 0 2px;font-weight:650}
+#institution{color:#5d6672;font-size:19px}
+#state{color:#454cb5;max-width:240px;text-align:right}
+.title{height:150px;display:flex;align-items:center;gap:44px}
+h1,h2,h3,p{margin:0}
+h1,h2,strong{font-family:Serif4;letter-spacing:-.045em;line-height:1.06;font-weight:550}
+h1{font-size:98px;color:#4e58c9}
+.title p{font-size:26px;line-height:1.24;font-weight:540}
+main{height:700px;display:grid;grid-template-columns:424px 518px;gap:42px}
+h2{font-size:38px;margin:0 0 12px}
+article{display:grid;grid-template-columns:42px 1fr;border-top:1px solid #ccc5b6;padding:9px 0;line-height:1.26;font-size:20px}
+article b{font:600 25px/1.1 Serif4;color:#944d26}
+h3{font-size:23px;margin:0 0 3px}
+.intro{color:#444c59;margin-bottom:16px}
+aside{background:#101a26;color:#fff;padding:17px 18px;border-radius:16px;text-align:center;font-size:19px;margin-top:6px}
+aside b{color:#ffe2b6}
+figure{margin:0 0 10px}
+figcaption{font-size:19px;font-weight:700;color:#454cb5;margin-bottom:5px}
+figure img{display:block;border-radius:10px;border:1px solid #cdc8ba;width:100%;height:188px;object-fit:cover;object-position:50% 32%;background:#e9e5db}
+section{height:180px;background:#e9e5db;padding-top:24px}
+section .line{justify-content:flex-start;gap:65px;margin-top:13px}
+strong{font-size:39px;color:#424ab1;display:block;margin-bottom:4px}
+footer{background:#101a26;color:white;height:170px}
+footer h2{font-size:36px}
+footer p{font-size:20px;color:#e9e5db}
+#qr{width:142px;height:142px;image-rendering:pixelated}
+</style>
+<header>
+<div><small>TigaPilot &nbsp; / &nbsp; GDGOC IPB Tech League 2026</small><div id="team"></div><div id="institution"></div></div>
+<small id="state"></small>
+</header>
+<div class="title"><h1>StokPilot</h1><p>Agen AI menyiapkan pesanan stok, pemilik warung menentukan apa yang dibeli.</p></div>
+<main>
+<div>
+<h2>Kapan perlu belanja?</h2>
+<p class="intro">Barang laris habis. Stok berlebih menahan modal. Membandingkan harga menyita waktu.</p>
+<article><b>01</b><div><h3>Tetapkan batas belanja</h3>Tulis kebutuhan warung dan masukkan anggaran.</div></article>
+<article><b>02</b><div><h3>Periksa stok kritis</h3>Agen membaca penjualan dan stok untuk memperkirakan kebutuhan.</div></article>
+<article><b>03</b><div><h3>Bandingkan pemasok</h3>Tinjau harga, jumlah, dan alasan pemilihan barang.</div></article>
+<article><b>04</b><div><h3>Putuskan dan pantau</h3>Ubah, tolak, atau setujui pesanan. Lacak bukti kirim dan riwayatnya.</div></article>
+<aside>UI → Agen AI → 8 alat → Basis data<br><b>Persetujuan pemilik</b><br>↓ API pemasok + email</aside>
+</div>
+<div>
+<figure><figcaption>01 &nbsp; Dasbor warung</figcaption><img src="../Layar/Dasbor.png" alt="Dasbor"></figure>
+<figure><figcaption>02 &nbsp; Pusat persetujuan</figcaption><img src="../Layar/Persetujuan.png" alt="Persetujuan"></figure>
+<figure><figcaption>03 &nbsp; Konfirmasi pesanan dan status email</figcaption><img src="../Layar/Hasil.png" alt="Hasil"></figure>
+</div>
+</main>
+<section><small id="kind"></small><div class="line" id="numbers"></div></section>
+<footer><div><h2>Jelajahi StokPilot</h2><p id="address"></p></div><img hidden id="qr" alt="QR untuk membuka pratinjau"></footer>
+<script src="tim.js"></script>
+<script>
+const el = id => document.getElementById(id)
+const draft = !poster.produksi || !poster.preview || !poster.institusi || !poster.metrik.length
+el("state").textContent = draft ? "Draf · Simulasi antarmuka" : "Software Development"
+el("team").textContent = [poster.ketua+" (ketua)",...poster.anggota].join(" · ")
+el("institution").textContent = poster.institusi || "Institusi belum dikonfirmasi"
+el("kind").textContent = poster.metrik.length ? "Hasil uji data sintetis" : "Cakupan simulasi · Data sintetis"
+const figures = poster.metrik.length ? poster.metrik : [["Rp3 juta","contoh anggaran"],["3","pilihan keputusan"],["1","tahap persetujuan"]]
+for (const [value,label] of figures) {
+  const d=document.createElement("div"), v=document.createElement("strong")
+  v.textContent=value
+  d.append(v,label)
+  el("numbers").append(d)
+}
+el("address").textContent = poster.preview || "Tautan dan QR menunggu versi publik."
+if (poster.preview) {
+  el("qr").src="preview.png"
+  el("qr").hidden=false
+}
+</script>
+</html>
+

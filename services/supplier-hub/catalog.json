@@ -1,0 +1,667 @@
+{
+  "version": 1,
+  "suppliers": [
+    {
+      "id": "SM",
+      "name": "PT Sumber Makmur"
+    },
+    {
+      "id": "AG",
+      "name": "CV Anugerah Grosir"
+    },
+    {
+      "id": "GJ",
+      "name": "Toko Grosir Jaya"
+    }
+  ],
+  "offers": [
+    {
+      "sku": "MN01",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 3350,
+      "moq": 24,
+      "lead_time_days": 2,
+      "stock_available": 311
+    },
+    {
+      "sku": "MN01",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 3200,
+      "moq": 12,
+      "lead_time_days": 3,
+      "stock_available": 310
+    },
+    {
+      "sku": "MN01",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 3550,
+      "moq": 12,
+      "lead_time_days": 3,
+      "stock_available": 322
+    },
+    {
+      "sku": "MN02",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 3850,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 235
+    },
+    {
+      "sku": "MN02",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 3600,
+      "moq": 12,
+      "lead_time_days": 3,
+      "stock_available": 319
+    },
+    {
+      "sku": "MN02",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 4050,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 267
+    },
+    {
+      "sku": "MN03",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 1800,
+      "moq": 10,
+      "lead_time_days": 1,
+      "stock_available": 421
+    },
+    {
+      "sku": "MN03",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 1700,
+      "moq": 10,
+      "lead_time_days": 2,
+      "stock_available": 436
+    },
+    {
+      "sku": "MN03",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 1850,
+      "moq": 10,
+      "lead_time_days": 4,
+      "stock_available": 428
+    },
+    {
+      "sku": "MN04",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 5200,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 208
+    },
+    {
+      "sku": "MN04",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 5550,
+      "moq": 24,
+      "lead_time_days": 3,
+      "stock_available": 199
+    },
+    {
+      "sku": "MN04",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 5650,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 222
+    },
+    {
+      "sku": "MI01",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 3000,
+      "moq": 10,
+      "lead_time_days": 2,
+      "stock_available": 496
+    },
+    {
+      "sku": "MI01",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 3150,
+      "moq": 10,
+      "lead_time_days": 2,
+      "stock_available": 523
+    },
+    {
+      "sku": "MI01",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 3300,
+      "moq": 20,
+      "lead_time_days": 2,
+      "stock_available": 539
+    },
+    {
+      "sku": "MI02",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 3050,
+      "moq": 10,
+      "lead_time_days": 2,
+      "stock_available": 349
+    },
+    {
+      "sku": "MI02",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 3150,
+      "moq": 10,
+      "lead_time_days": 2,
+      "stock_available": 336
+    },
+    {
+      "sku": "MI02",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 2900,
+      "moq": 10,
+      "lead_time_days": 3,
+      "stock_available": 404
+    },
+    {
+      "sku": "MI03",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 8500,
+      "moq": 5,
+      "lead_time_days": 2,
+      "stock_available": 78
+    },
+    {
+      "sku": "MI03",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 8850,
+      "moq": 5,
+      "lead_time_days": 3,
+      "stock_available": 114
+    },
+    {
+      "sku": "MI03",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 9300,
+      "moq": 5,
+      "lead_time_days": 4,
+      "stock_available": 146
+    },
+    {
+      "sku": "MI04",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 15000,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 126
+    },
+    {
+      "sku": "MI04",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 15600,
+      "moq": 6,
+      "lead_time_days": 3,
+      "stock_available": 62
+    },
+    {
+      "sku": "MI04",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 14000,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 67
+    },
+    {
+      "sku": "BR05",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 70000,
+      "moq": 1,
+      "lead_time_days": 1,
+      "stock_available": 104
+    },
+    {
+      "sku": "BR05",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 74250,
+      "moq": 2,
+      "lead_time_days": 2,
+      "stock_available": 102
+    },
+    {
+      "sku": "BR05",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 76800,
+      "moq": 2,
+      "lead_time_days": 3,
+      "stock_available": 84
+    },
+    {
+      "sku": "MG02",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 35450,
+      "moq": 4,
+      "lead_time_days": 2,
+      "stock_available": 132
+    },
+    {
+      "sku": "MG02",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 34000,
+      "moq": 2,
+      "lead_time_days": 2,
+      "stock_available": 84
+    },
+    {
+      "sku": "MG02",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 36800,
+      "moq": 4,
+      "lead_time_days": 2,
+      "stock_available": 142
+    },
+    {
+      "sku": "GP01",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 15500,
+      "moq": 1,
+      "lead_time_days": 1,
+      "stock_available": 108
+    },
+    {
+      "sku": "GP01",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 16150,
+      "moq": 2,
+      "lead_time_days": 3,
+      "stock_available": 148
+    },
+    {
+      "sku": "GP01",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 17300,
+      "moq": 1,
+      "lead_time_days": 3,
+      "stock_available": 87
+    },
+    {
+      "sku": "BM04",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 9000,
+      "moq": 6,
+      "lead_time_days": 1,
+      "stock_available": 126
+    },
+    {
+      "sku": "BM04",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 8500,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 103
+    },
+    {
+      "sku": "BM04",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 9300,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 128
+    },
+    {
+      "sku": "PD01",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 4200,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 157
+    },
+    {
+      "sku": "PD01",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 4450,
+      "moq": 6,
+      "lead_time_days": 3,
+      "stock_available": 187
+    },
+    {
+      "sku": "PD01",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 4650,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 222
+    },
+    {
+      "sku": "PD02",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 750,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 410
+    },
+    {
+      "sku": "PD02",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 700,
+      "moq": 12,
+      "lead_time_days": 3,
+      "stock_available": 391
+    },
+    {
+      "sku": "PD02",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 750,
+      "moq": 24,
+      "lead_time_days": 4,
+      "stock_available": 328
+    },
+    {
+      "sku": "PD03",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 12000,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 133
+    },
+    {
+      "sku": "PD03",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 12450,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 122
+    },
+    {
+      "sku": "PD03",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 13200,
+      "moq": 6,
+      "lead_time_days": 4,
+      "stock_available": 122
+    },
+    {
+      "sku": "PD04",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 11600,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 116
+    },
+    {
+      "sku": "PD04",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 12100,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 72
+    },
+    {
+      "sku": "PD04",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 11000,
+      "moq": 6,
+      "lead_time_days": 3,
+      "stock_available": 134
+    },
+    {
+      "sku": "KB01",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 18000,
+      "moq": 4,
+      "lead_time_days": 1,
+      "stock_available": 70
+    },
+    {
+      "sku": "KB01",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 19250,
+      "moq": 4,
+      "lead_time_days": 3,
+      "stock_available": 151
+    },
+    {
+      "sku": "KB01",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 19400,
+      "moq": 8,
+      "lead_time_days": 3,
+      "stock_available": 114
+    },
+    {
+      "sku": "KB02",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 8950,
+      "moq": 12,
+      "lead_time_days": 2,
+      "stock_available": 105
+    },
+    {
+      "sku": "KB02",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 8500,
+      "moq": 6,
+      "lead_time_days": 3,
+      "stock_available": 162
+    },
+    {
+      "sku": "KB02",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 9400,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 103
+    },
+    {
+      "sku": "KB03",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 14000,
+      "moq": 4,
+      "lead_time_days": 1,
+      "stock_available": 127
+    },
+    {
+      "sku": "KB03",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 14650,
+      "moq": 8,
+      "lead_time_days": 3,
+      "stock_available": 136
+    },
+    {
+      "sku": "KB03",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 15650,
+      "moq": 8,
+      "lead_time_days": 4,
+      "stock_available": 86
+    },
+    {
+      "sku": "KB04",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 16000,
+      "moq": 4,
+      "lead_time_days": 2,
+      "stock_available": 113
+    },
+    {
+      "sku": "KB04",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 16150,
+      "moq": 4,
+      "lead_time_days": 3,
+      "stock_available": 97
+    },
+    {
+      "sku": "KB04",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 15000,
+      "moq": 4,
+      "lead_time_days": 3,
+      "stock_available": 99
+    },
+    {
+      "sku": "BY01",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 38000,
+      "moq": 2,
+      "lead_time_days": 1,
+      "stock_available": 108
+    },
+    {
+      "sku": "BY01",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 40300,
+      "moq": 2,
+      "lead_time_days": 3,
+      "stock_available": 115
+    },
+    {
+      "sku": "BY01",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 41100,
+      "moq": 4,
+      "lead_time_days": 3,
+      "stock_available": 147
+    },
+    {
+      "sku": "BY02",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 10050,
+      "moq": 6,
+      "lead_time_days": 1,
+      "stock_available": 75
+    },
+    {
+      "sku": "BY02",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 9500,
+      "moq": 6,
+      "lead_time_days": 3,
+      "stock_available": 69
+    },
+    {
+      "sku": "BY02",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 10300,
+      "moq": 12,
+      "lead_time_days": 3,
+      "stock_available": 91
+    },
+    {
+      "sku": "BY03",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 70500,
+      "moq": 2,
+      "lead_time_days": 1,
+      "stock_available": 92
+    },
+    {
+      "sku": "BY03",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 75900,
+      "moq": 4,
+      "lead_time_days": 2,
+      "stock_available": 98
+    },
+    {
+      "sku": "BY03",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 68000,
+      "moq": 2,
+      "lead_time_days": 3,
+      "stock_available": 73
+    },
+    {
+      "sku": "BY04",
+      "supplier_id": "SM",
+      "supplier_name": "PT Sumber Makmur",
+      "unit_price_idr": 9000,
+      "moq": 6,
+      "lead_time_days": 1,
+      "stock_available": 95
+    },
+    {
+      "sku": "BY04",
+      "supplier_id": "AG",
+      "supplier_name": "CV Anugerah Grosir",
+      "unit_price_idr": 9350,
+      "moq": 6,
+      "lead_time_days": 2,
+      "stock_available": 121
+    },
+    {
+      "sku": "BY04",
+      "supplier_id": "GJ",
+      "supplier_name": "Toko Grosir Jaya",
+      "unit_price_idr": 9800,
+      "moq": 12,
+      "lead_time_days": 4,
+      "stock_available": 86
+    }
+  ]
+}
