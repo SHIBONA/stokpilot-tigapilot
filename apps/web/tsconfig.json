@@ -31,6 +31,7 @@
     "next-env.d.ts",
     "scripts/**/*.ts",
     "tests/**/*.ts",
+    "netlify/**/*.mts",
     ".next-verify/types/**/*.ts"
   ],
   "exclude": [

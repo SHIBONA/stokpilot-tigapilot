@@ -557,9 +557,11 @@ async function updateInventoryPipeline(args: { po_id: string }, ctx: ToolContext
   };
 }
 
-async function generateRestockReport(args: { run_id: string; format: "csv" | "pdf" }, ctx: ToolContext): Promise<ToolResult> {
-  const run = await loadRun(ctx.db, ctx.ownerId, args.run_id);
-  if (!run) return fail("RUN_NOT_FOUND", `Run ${args.run_id} tidak ditemukan.`);
+async function generateRestockReport(args: { run_id?: string; format: "csv" | "pdf" }, ctx: ToolContext): Promise<ToolResult> {
+  const runId = args.run_id ?? ctx.runId;
+  if (!runId) return fail("VALIDATION_ERROR", "run_id wajib diisi di luar konteks run.");
+  const run = await loadRun(ctx.db, ctx.ownerId, runId);
+  if (!run) return fail("RUN_NOT_FOUND", `Run ${runId} tidak ditemukan.`);
   const base = `/api/reports/${run.id}?format=`;
   return {
     ok: true,

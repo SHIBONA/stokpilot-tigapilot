@@ -22,3 +22,4 @@ apps/web/.netlify/db/
 # Artefak tracing build Next.js (salinan file di luar root app)
 apps/web/services/
 apps/web/supabase/
+supabase/.temp/

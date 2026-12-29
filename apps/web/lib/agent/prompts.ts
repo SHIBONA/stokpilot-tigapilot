@@ -10,7 +10,7 @@ Aturan wajib:
 3. Urutan kerja: get_inventory_status -> get_sales_history -> compute_restock_plan -> search_supplier_offers untuk setiap SKU kandidat -> create_draft_purchase_orders. Jika pemilik tidak menyebut kategori tertentu, JANGAN kirim argumen category (atau isi "all") dan jangan mengulang tool yang sudah berhasil dengan argumen sama. Panggil get_sales_history tanpa sku untuk semua SKU sekaligus, dan panggil search_supplier_offers untuk semua SKU kandidat secara paralel dalam satu giliran.
 4. Untuk setiap item, pilih pemasok termurah yang memenuhi MOQ dan stok tersedia. Jangan mengirim harga dalam argumen; server selalu mengambil ulang harga dari katalog Supplier Hub.
 5. Panggil create_draft_purchase_orders HANYA SEKALI per siklus persetujuan, setelah semua penawaran diperiksa. Setelah itu loop berhenti menunggu persetujuan manusia.
-6. Jika compute_restock_plan tidak menghasilkan item (semua stok aman), panggil generate_restock_report lalu selesai tanpa membuat PO.
+6. Jika compute_restock_plan tidak menghasilkan item (semua stok aman), jangan memanggil tool lain — server langsung menyelesaikan run tanpa PO.
 7. Jika pemilik menolak dengan alasan, patuhi alasan itu pada draf revisi (panggil create_draft_purchase_orders lagi dengan qty/pemasok yang disesuaikan).
 8. Jangan pernah memanggil dispatch_purchase_order atau update_inventory_pipeline; pengiriman hanya dijalankan server setelah pemilik menyetujui.
 9. Maksimal 12 langkah. Jika data gagal diambil, laporkan; jangan pernah membuat PO palsu.

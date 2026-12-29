@@ -83,7 +83,7 @@ export const pipelineArgs = z.object({ po_id: z.string().uuid() }).strict();
 
 export const reportArgs = z
   .object({
-    run_id: z.string().uuid(),
+    run_id: z.string().uuid().optional(),
     format: z.enum(["csv", "pdf"]),
   })
   .strict();
@@ -195,7 +195,7 @@ export const TOOL_JSON_SCHEMAS: Record<ToolName, JsonSchema> = {
       run_id: { type: "string" },
       format: { type: "string", enum: ["csv", "pdf"] },
     },
-    required: ["run_id", "format"],
+    required: ["format"],
     additionalProperties: false,
   },
 };

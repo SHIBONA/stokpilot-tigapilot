@@ -8,7 +8,7 @@ import {
 import { createRun, decideApproval, stepRun } from "../lib/agent/loop";
 import { executeTool } from "../lib/agent/tools";
 import { selectSuppliersWithinBudget, type OfferMap } from "../lib/analytics";
-import { drain, freshCatalog, setup } from "./helpers";
+import { drain, freshCatalog, seedData, setup } from "./helpers";
 
 type Script = (req: DecideRequest, callIndex: number) => { calls: { name: string; args: unknown }[]; text?: string };
 
@@ -240,6 +240,38 @@ describe("guardrail pada jalur LLM", () => {
     expect(after.status).toBe("RUNNING");
     expect(after.steps.some((s) => s.type === "ERROR" && (s.result as any).code === "EMPTY_TOOL_CALL")).toBe(true);
     expect(after.steps_count).toBe(2);
+  });
+});
+
+describe("LLM saat semua stok aman (0 kandidat)", () => {
+  it("selesai otomatis setelah compute_restock_plan tanpa mengulang generate_restock_report", async () => {
+    const data = seedData((d) => {
+      for (const p of d.products) p.on_hand = 5000;
+    });
+    const { ctx } = await setup({ data, mode: "llm", providers: [new FakeProvider("gemini")] });
+    const provider = ctx.providers![0] as FakeProvider;
+    provider.script = (req) => {
+      const obs = req.observations;
+      const has = (tool: string) => obs.some((o) => o.tool === tool);
+      if (!has("get_inventory_status")) return { calls: [{ name: "get_inventory_status", args: {} }] };
+      if (!has("get_sales_history")) return { calls: [{ name: "get_sales_history", args: { days: 28 } }] };
+      if (!has("compute_restock_plan")) {
+        return { calls: [{ name: "compute_restock_plan", args: { budget_idr: req.budgetIdr, horizon_days: 7 } }] };
+      }
+      // LLM "bandel": tetap memanggil generate_restock_report dengan run_id karangan.
+      return { calls: [{ name: "generate_restock_report", args: { run_id: "00000000-0000-4000-8000-000000000000", format: "pdf" } }] };
+    };
+    const created = await createRun(ctx, { instruction: "Cek stok aman.", budget_idr: 3_000_000 });
+    const done = await drain((id) => stepRun(ctx, id), created.id);
+    expect(done.status).toBe("COMPLETED");
+    expect(done.orders).toHaveLength(0);
+    expect(done.summary).toMatch(/Semua stok aman/);
+    expect(done.steps.filter((s) => s.type === "TOOL_CALL").map((s) => s.tool_name)).toEqual([
+      "get_inventory_status",
+      "get_sales_history",
+      "compute_restock_plan",
+    ]);
+    expect(done.steps.some((s) => s.tool_name === "generate_restock_report")).toBe(false);
   });
 });
 

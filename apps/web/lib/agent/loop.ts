@@ -625,10 +625,11 @@ async function handleActLlm(ctx: AgentContext, run: RunRow, iterations: number, 
   let summary: string | null = run.summary ?? null;
   let finished = false;
   let failure: { summary: string; code: string } | null = null;
+  let autoFinish = false;
 
   // Satu giliran LLM boleh berisi beberapa panggilan tool baca paralel (maks 24 = jumlah SKU).
   const calls = decide.calls.slice(0, 24);
-  if (calls.length === 0) {
+  if (calls.length === 0 && !autoFinish) {
     newSteps.push({
       type: "ERROR",
       result: {
@@ -639,6 +640,7 @@ async function handleActLlm(ctx: AgentContext, run: RunRow, iterations: number, 
   }
 
   for (const call of calls) {
+    if (autoFinish) break;
     const name = call.name;
     if (!(TOOL_NAMES as readonly string[]).includes(name)) {
       const message = `Tool tidak dikenal: ${name}`;
@@ -676,6 +678,17 @@ async function handleActLlm(ctx: AgentContext, run: RunRow, iterations: number, 
         break;
       }
       continue;
+    }
+    if (name === "compute_restock_plan" && Array.isArray(res.result?.items) && res.result.items.length === 0) {
+      // Semua stok aman / tidak ada kandidat: selesaikan tanpa menunggu LLM memanggil tool lagi
+      // (LLM tidak tahu run_id dan cenderung mengulang generate_restock_report sampai batas langkah).
+      const text = noOrderSummary(res.result);
+      nextStatus = "COMPLETED";
+      summary = text;
+      finished = true;
+      autoFinish = true;
+      audits.push({ actor: "AGENT", action: text, entity: "agent_run", entityId: run.id, detail: { counts: res.result.counts } });
+      break;
     }
     if (name === "create_draft_purchase_orders") {
       newSteps.push({
