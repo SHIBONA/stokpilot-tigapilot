@@ -8,8 +8,38 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSeed, salesToCsv, seedDatabase, DEMO_OWNER_ID, type SeedData } from "../lib/seed";
-import { demoCredentials } from "../lib/config";
+import { demoCredentials, supabaseAuthConfigured } from "../lib/config";
 import { getDb, resetDbCache } from "../lib/db";
+import { createHash, scryptSync } from "node:crypto";
+
+/**
+ * SQL INSERT deterministik untuk seed (dipakai migrasi Netlify Database).
+ * Hash password scrypt dihitung di sini agar hasilnya sama dengan akun demo lokal.
+ */
+function buildSeedSql(data: SeedData, endDate: string): string[] {
+  const creds = demoCredentials();
+  const ownerId = DEMO_OWNER_ID;
+  const email = creds.email.toLowerCase();
+  const salt = createHash("sha256").update(`stokpilot-demo:${email}`).digest("hex").slice(0, 32);
+  const hash = scryptSync(creds.password, salt, 32).toString("hex");
+  const esc = (v: string) => v.replace(/'/g, "''");
+  const out: string[] = [];
+  out.push("-- Seed sintetis StokPilot (SEED=42, tanggal akhir " + endDate + ")");
+  out.push(`insert into local_users (id, email, password_hash) values ('${ownerId}', '${esc(email)}', 'scrypt$${salt}$${hash}') on conflict (id) do nothing;`);
+  out.push(`insert into profiles (id, name, store_name, email) values ('${ownerId}', 'Ihsan', 'Warung Kenanga', '${esc(email)}') on conflict (id) do nothing;`);
+  for (const p of data.products) {
+    out.push(
+      `insert into products (id, owner_id, sku, name, category, pack_size, on_hand, on_order, unit_cost_idr, lead_time_days, active) values ('${p.id}','${ownerId}','${esc(p.sku)}','${esc(p.name)}','${esc(p.category)}',${p.pack_size},${p.on_hand},${p.on_order},${p.unit_cost_idr},${p.lead_time_days},true) on conflict (owner_id, sku) do nothing;`,
+    );
+  }
+  const productIdBySku = new Map(data.products.map((p) => [p.sku, p.id]));
+  for (let i = 0; i < data.sales.length; i += 200) {
+    const chunk = data.sales.slice(i, i + 200);
+    const values = chunk.map((s) => `('${ownerId}','${productIdBySku.get(s.sku)}','${s.sold_at}',${s.qty},${s.unit_price_idr})`);
+    out.push(`insert into sales (owner_id, product_id, sold_at, qty, unit_price_idr) values ${values.join(",")};`);
+  }
+  return out;
+}
 
 function todayJakarta(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -68,6 +98,12 @@ async function main() {
   console.log(`Folder: ${seedDir} dan ${hubDir}`);
 
   if (filesOnly) return;
+
+  // --print-sql: cetak SQL INSERT saja (dipakai untuk migrasi seed Netlify Database).
+  if (process.argv.includes("--print-sql")) {
+    console.log(buildSeedSql(data, endDate).join("\n"));
+    return;
+  }
 
   const db = await getDb();
   const creds = demoCredentials();

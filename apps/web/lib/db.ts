@@ -94,7 +94,17 @@ class PgDb implements Db {
 }
 
 export async function applySchema(db: Db) {
-  const schema = readFileSync(repoPath("supabase", "migrations", "0001_schema.sql"), "utf8");
+  let schema: string;
+  try {
+    // Salinan skema di dalam apps/web agar ikut ter-trace ke Netlify Functions / serverless.
+    schema = readFileSync(path.join(process.cwd(), "lib", "sql", "0001_schema.sql"), "utf8");
+  } catch {
+    try {
+      schema = readFileSync(repoPath("supabase", "migrations", "0001_schema.sql"), "utf8");
+    } catch {
+      return; // skema sudah ada di DB (mis. Neon) dan berkas tidak tersedia di runtime
+    }
+  }
   await db.exec(schema);
   // local_users hanya untuk mode tanpa Supabase Auth (PGlite lokal atau Postgres biasa seperti Neon/Netlify DB).
   if (!supabaseAuthConfigured()) await db.exec(LOCAL_AUTH_SCHEMA);

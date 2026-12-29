@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+// Diimpor statis agar katalog ikut ter-bundel di runtime serverless (Netlify Functions).
+import bundledCatalog from "../../../../services/supplier-hub/catalog.json";
 import { repoPath, supplierHubConfig, TOOL_TIMEOUT_MS } from "../config";
 import type { Catalog, CatalogOffer } from "../seed";
 import type { Offer } from "../analytics";
@@ -46,8 +48,13 @@ function toOffer(o: CatalogOffer): Offer {
 }
 
 export function loadCatalogFile(): Catalog {
-  const file = repoPath("services", "supplier-hub", "catalog.json");
-  return JSON.parse(readFileSync(file, "utf8")) as Catalog;
+  try {
+    const file = repoPath("services", "supplier-hub", "catalog.json");
+    return JSON.parse(readFileSync(file, "utf8")) as Catalog;
+  } catch {
+    // Netlify Functions / serverless: berkas repo tidak tersedia di runtime → pakai salinan ter-bundel.
+    return JSON.parse(JSON.stringify(bundledCatalog)) as Catalog;
+  }
 }
 
 /** Klien HTTP ke layanan Supplier Hub (FastAPI). Timeout 10 dtk + retry 1× untuk error jaringan/5xx. */

@@ -17,6 +17,10 @@ const g = globalThis as unknown as { __stokpilotSeedPromise?: Promise<void> };
 export async function getReadyDb(): Promise<Db> {
   const db = await getDb();
   if (process.env.STOKPILOT_AUTOSEED === "0") return db;
+  if (process.env.NETLIFY === "true" || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    // Serverless (Netlify Functions): DB diisi lewat migrasi + seed, bukan auto-seed per instance dingin.
+    return db;
+  }
   if (!g.__stokpilotSeedPromise) {
     g.__stokpilotSeedPromise = (async () => {
       const res = await db.query("select count(*)::int as count from products");

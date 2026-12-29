@@ -15,6 +15,7 @@ const nextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   outputFileTracingIncludes: {
     "/api/**/*": [
+      "./lib/sql/*.sql",
       "../../supabase/migrations/*.sql",
       "../../services/supplier-hub/catalog.json",
     ],

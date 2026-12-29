@@ -15,17 +15,18 @@ export const PROMPT_VERSION = "v1.0";
  * Bisa diganti lewat env HAROUTER_MODELS (dipisah koma).
  */
 export const HAROUTER_DEFAULT_MODELS = [
-  // Lolos uji plan (JSON) + tool calling dan relatif cepat
-  "deepseek-v4.1-flash-1017",
-  "solar-mini-4.5",
+  // Paling cepat & andal (uji 29 Des 2026; cocok untuk batas 30 dtk Netlify Functions)
   "Mercury-3",
+  "sensenova-6.8-flash",
+  "beam-1.0-contributor",
+  "solar-mini-4.5",
+  // Lolos uji plan (JSON) + tool calling, latensi sedang
+  "deepseek-v4.1-flash-1017",
   "combo-all-model-uncensored",
   "glm-5.3",
   "fugu-max-v2.0",
   "glyph-cluster",
   "deepseek-v4.1-uncensored",
-  "beam-1.0-contributor",
-  "sensenova-6.8-flash",
   "subq-savant-1.5-uncensored",
   "nemotron-3.5-super-vl",
   "subq-savant-1.5",

@@ -150,7 +150,8 @@ describe("createDefaultProviders: CipRouter terpisah + semua model Harouter", ()
     expect(new Set(providers.map((p) => p.name)).size).toBe(22);
     const first = providers[0] as any;
     expect(first.baseUrl).toBe("https://api.harouter.my.id/v1");
-    expect(first.model).toBe("deepseek-v4.1-flash-1017");
+    expect(first.model).toBe(HAROUTER_DEFAULT_MODELS[0]);
+    expect(first.model).toBe("Mercury-3");
     expect((providers.find((p) => p.name === "harouter:glm-5.3") as any).model).toBe("glm-5.3");
   });
 

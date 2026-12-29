@@ -1,6 +1,6 @@
 [
   {
-    "id": "c8c34735-7d3b-420a-837d-066a30cb354a",
+    "id": "a5dfdb6d-3ada-43b7-86ad-100d018d3bb9",
     "sku": "MN01",
     "name": "Air Mineral 600 ml",
     "category": "Minuman",
@@ -13,7 +13,7 @@
     "active": true
   },
   {
-    "id": "ae902475-5afc-4c64-9d6d-72ee0e42a92d",
+    "id": "ba7ebf50-ebeb-422d-86d7-2c15f085a6b6",
     "sku": "MN02",
     "name": "Teh Botol 350 ml",
     "category": "Minuman",
@@ -26,7 +26,7 @@
     "active": true
   },
   {
-    "id": "b4277c40-0cad-4806-aad6-a77336a87f01",
+    "id": "e4a8b1c9-877d-4312-b017-889bceee4102",
     "sku": "MN03",
     "name": "Kopi Sachet 20 g",
     "category": "Minuman",
@@ -39,7 +39,7 @@
     "active": true
   },
   {
-    "id": "40a6b8f8-24fc-4807-8a49-acd7f104e4cf",
+    "id": "320d78a3-5c27-4806-ac92-b493cfad3d8c",
     "sku": "MN04",
     "name": "Susu UHT 250 ml",
     "category": "Minuman",
@@ -52,7 +52,7 @@
     "active": true
   },
   {
-    "id": "0692fc14-b8c2-41da-aa4a-812e5429aac9",
+    "id": "bcaccf60-7f5d-499f-85e0-12629b942b3b",
     "sku": "MI01",
     "name": "Mi Instan Goreng",
     "category": "Mi & Makanan Instan",
@@ -65,7 +65,7 @@
     "active": true
   },
   {
-    "id": "65ae1a2f-1747-4df7-b558-ca300a134326",
+    "id": "6be5dbc6-8b55-4bd7-98de-ece51de6f413",
     "sku": "MI02",
     "name": "Mi Instan Kuah Ayam",
     "category": "Mi & Makanan Instan",
@@ -78,7 +78,7 @@
     "active": true
   },
   {
-    "id": "81a69523-2531-491a-b0ea-2527569e3518",
+    "id": "a70fb551-faf6-48b4-9c1e-0b5435673beb",
     "sku": "MI03",
     "name": "Mi Telur Kering 200 g",
     "category": "Mi & Makanan Instan",
@@ -91,7 +91,7 @@
     "active": true
   },
   {
-    "id": "c23d4818-cf1a-405d-9008-066a56f2813f",
+    "id": "14284140-70c2-4bee-9343-eee91b64798f",
     "sku": "MI04",
     "name": "Sereal Instan 200 g",
     "category": "Mi & Makanan Instan",
@@ -104,7 +104,7 @@
     "active": true
   },
   {
-    "id": "7bdaa650-ea5f-4657-bcca-d3ece3a9b750",
+    "id": "8ba6e70a-9404-4ab4-a68b-ec6c41b6dd6b",
     "sku": "BR05",
     "name": "Beras 5 kg",
     "category": "Bumbu & Bahan Masak",
@@ -117,7 +117,7 @@
     "active": true
   },
   {
-    "id": "21d56029-d38c-4947-a6f7-e8ce66446da4",
+    "id": "ff210256-53c3-49d5-9492-37f6951627d5",
     "sku": "MG02",
     "name": "Minyak Goreng 2 L",
     "category": "Bumbu & Bahan Masak",
@@ -130,7 +130,7 @@
     "active": true
   },
   {
-    "id": "72bbb695-9e62-44c6-a9d3-f42e6ec30d0e",
+    "id": "192952d6-c98b-4447-bf46-c98dec3bdde9",
     "sku": "GP01",
     "name": "Gula Pasir 1 kg",
     "category": "Bumbu & Bahan Masak",
@@ -143,7 +143,7 @@
     "active": true
   },
   {
-    "id": "26bda09c-8a34-4a6c-bdd8-282058d6392c",
+    "id": "dd8355fb-9b60-46f6-8dd1-04961eae02ca",
     "sku": "BM04",
     "name": "Kecap Manis 275 ml",
     "category": "Bumbu & Bahan Masak",
@@ -156,7 +156,7 @@
     "active": true
   },
   {
-    "id": "2485b184-4a95-4a83-a78f-2286d14e73e7",
+    "id": "6882ea5e-78dc-4a61-bc48-e74b5a80ac1f",
     "sku": "PD01",
     "name": "Sabun Mandi Batang 100 g",
     "category": "Perawatan Diri",
@@ -169,7 +169,7 @@
     "active": true
   },
   {
-    "id": "54c1a05d-2348-460d-acf4-182096dee536",
+    "id": "47fecd12-c963-434a-b88e-b2fa74155e35",
     "sku": "PD02",
     "name": "Shampo Sachet 8 ml",
     "category": "Perawatan Diri",
@@ -182,7 +182,7 @@
     "active": true
   },
   {
-    "id": "5877b695-1f2a-4315-bcf0-d577da2e29bf",
+    "id": "80f96d57-641c-4479-9d2b-8ec103aca906",
     "sku": "PD03",
     "name": "Pasta Gigi 120 g",
     "category": "Perawatan Diri",
@@ -195,7 +195,7 @@
     "active": true
   },
   {
-    "id": "e02266dc-2ea6-415a-8b6e-9cb50b531c3e",
+    "id": "d575f49e-47bb-4507-848f-9e65ceac70e0",
     "sku": "PD04",
     "name": "Pembalut 10 Lembar",
     "category": "Perawatan Diri",
@@ -208,7 +208,7 @@
     "active": true
   },
   {
-    "id": "be0fd1d7-e2ce-4072-8229-77efc2f87295",
+    "id": "e1ec04fe-c0cf-42b0-a090-85d5d07a8dca",
     "sku": "KB01",
     "name": "Deterjen Bubuk 800 g",
     "category": "Kebersihan Rumah",
@@ -221,7 +221,7 @@
     "active": true
   },
   {
-    "id": "d0890b43-7e59-4102-a9de-b256e2286c99",
+    "id": "6af0ae4f-db53-448f-9708-47147aec0c2f",
     "sku": "KB02",
     "name": "Sabun Cuci Piring 400 ml",
     "category": "Kebersihan Rumah",
@@ -234,7 +234,7 @@
     "active": true
   },
   {
-    "id": "a6126994-6645-4ced-9d5a-615e25f14b02",
+    "id": "f825f66a-cf9a-447f-8c4a-ac84aa786b37",
     "sku": "KB03",
     "name": "Pembersih Lantai 800 ml",
     "category": "Kebersihan Rumah",
@@ -247,7 +247,7 @@
     "active": true
   },
   {
-    "id": "f3146161-e519-4235-aa7a-141415610d35",
+    "id": "4a44540e-16d1-4423-842e-1763c1b57f60",
     "sku": "KB04",
     "name": "Pewangi Pakaian 800 ml",
     "category": "Kebersihan Rumah",
@@ -260,7 +260,7 @@
     "active": true
   },
   {
-    "id": "507a1780-ece2-4f76-9317-c05dcc841254",
+    "id": "3b8ad5a1-c130-4c5e-8652-d21ddaf90952",
     "sku": "BY01",
     "name": "Popok Bayi M 20 pcs",
     "category": "Kebutuhan Bayi",
@@ -273,7 +273,7 @@
     "active": true
   },
   {
-    "id": "15087fa0-70aa-4db1-94c6-24d2bcfcac1d",
+    "id": "35fb774b-308c-442e-a932-8174523a2b39",
     "sku": "BY02",
     "name": "Bubur Bayi Instan 120 g",
     "category": "Kebutuhan Bayi",
@@ -286,7 +286,7 @@
     "active": true
   },
   {
-    "id": "96cc3311-656f-47ae-81f0-5046af1532ad",
+    "id": "e85c1768-5246-4c6a-924a-e5c292859867",
     "sku": "BY03",
     "name": "Susu Formula 400 g",
     "category": "Kebutuhan Bayi",
@@ -299,7 +299,7 @@
     "active": true
   },
   {
-    "id": "ef0ce345-33e7-451e-a7df-c1f5da4b6d3c",
+    "id": "a5c0864e-83e6-48e5-9b37-dba504148430",
     "sku": "BY04",
     "name": "Tisu Basah Bayi 50 Lembar",
     "category": "Kebutuhan Bayi",

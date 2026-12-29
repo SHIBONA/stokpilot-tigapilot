@@ -277,11 +277,11 @@ export function createDefaultProviders(): LlmProvider[] {
   return providers;
 }
 
-/** Timeout per panggilan (route step maxDuration 60 dtk; sisa waktu untuk fallback). */
+/** Timeout per panggilan (dibawah 30 dtk batas fungsi sinkron Netlify; sisa waktu untuk fallback). */
 const CIPROUTER_TIMEOUT_MS = 18_000;
-const HAROUTER_TIMEOUT_MS = 20_000;
-/** Batas total waktu percobaan berantai sebelum menyerah (di bawah maxDuration 60 dtk). */
-const FALLBACK_BUDGET_MS = 45_000;
+const HAROUTER_TIMEOUT_MS = 15_000;
+/** Batas total waktu percobaan berantai sebelum menyerah (di bawah 30 dtk Netlify). */
+const FALLBACK_BUDGET_MS = 22_000;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
