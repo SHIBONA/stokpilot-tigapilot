@@ -105,7 +105,7 @@ Produksi lokal: `bun run build && bun run start -- -p 3187`, lalu di terminal la
 
 ### Netlify + Neon (produksi)
 
-- Site: **https://stokpilot-tigapilot.netlify.app** (`stokpilot-tigapilot`, tim Galaxy Games). `apps/web/netlify.toml` memakai `bun run build`, `NODE_VERSION=22`, `BUN_VERSION=1.4.4`; Netlify mendeteksi `bun.lock` lalu menjalankan `bun install`.
+- Site: **https://stokpilot-tigapilot.netlify.app** (`stokpilot-tigapilot`). `apps/web/netlify.toml` memakai `bun run build`, `NODE_VERSION=22`, `BUN_VERSION=1.4.4`; Netlify mendeteksi `bun.lock` lalu menjalankan `bun install`.
 - Database: Postgres **Neon** (`stokpilot`, region `aws-ap-southeast-1`) lewat env `DATABASE_URL` di Netlify (karena Netlify Database ditolak 403 untuk akun Free). Isi data: `DATABASE_URL="postgresql://…?sslmode=require" bun run seed` (skrip `seed.ts` menjalankan DDL `0001_schema.sql` + seed + `local_users` untuk akun demo).
 - Env produksi: `AGENT_MODE=llm`, `HAROUTER_API_KEY` + `HAROUTER_MODELS` (dimulai dari `Mercury-3`), `RESEND_API_KEY`, `PO_SANDBOX_INBOX`, `AUTH_SECRET`, `DATABASE_URL`, `STOKPILOT_AUTOSEED=0`, `NEXT_PUBLIC_STOK_MODE=live`, `SUPPLIER_HUB_URL` publik. Kunci tidak pernah di-commit.
 - Batas Netlify: fungsi sinkron maks **30 detik** → `lib/agent/llm.ts` memakai timeout 10–12 dtk per panggilan, anggaran fallback 25 dtk, dan `HAROUTER_MODELS` diurutkan dari model tercepat (Mercury-3, sensenova-6.8-flash, beam-1.0-contributor, solar-mini-4.5). Di Netlify, `CIPROUTER_API_KEY` tidak diset (CipRouter dicoba paling awal dan lebih lambat).
