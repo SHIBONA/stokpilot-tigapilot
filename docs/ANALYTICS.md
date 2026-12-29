@@ -48,4 +48,4 @@ Untuk tiap item, urut kandidat berdasarkan `unit_price_idr`, lalu `lead_time_day
 - Anggaran Rp300.000 → BR05 4 pcs (Rp280.000) + GP01 1 pcs (Rp15.500) = Rp295.500; item lain dilewati dengan alasan.
 - Setelah run pertama disetujui (`on_order` bertambah), run kedua dengan anggaran yang sama menghasilkan **0 kandidat** → selesai "Semua stok aman. Tidak ada PO yang perlu dibuat."
 
-Nilai-nilai ini berasal dari `npm run seed -- --reset` dan diuji di `apps/web/tests/analytics.test.ts` serta smoke test HTTP.
+Nilai-nilai ini berasal dari `bun run seed -- --reset` dan diuji di `apps/web/tests/analytics.test.ts` serta smoke test HTTP.

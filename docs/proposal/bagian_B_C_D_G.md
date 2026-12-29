@@ -234,7 +234,7 @@ Status PO mengikuti `DRAFT → APPROVED → SENT` (atau `REJECTED`/`FAILED`). Ko
 
 ### D.4 Tech Stack, Versi, Lisensi, dan Konfigurasi
 
-Versi di bawah adalah versi yang benar-benar terpasang di `apps/web/node_modules/<paket>/package.json` dan tercatat di `apps/web/package-lock.json` (lockfile v3), diverifikasi 29 Desember 2026. `package.json` memakai rentang `^`; versi terpasang inilah yang menjadi acuan.
+Versi di bawah adalah versi yang benar-benar terpasang di `apps/web/node_modules/<paket>/package.json` dan tercatat di `apps/web/bun.lock` (lockfile Bun), diverifikasi 29 Desember 2026. `package.json` memakai rentang `^`; versi terpasang inilah yang menjadi acuan.
 
 | Komponen | Versi terpasang | Peran |
 | :--- | :--- | :--- |
@@ -249,8 +249,7 @@ Versi di bawah adalah versi yang benar-benar terpasang di `apps/web/node_modules
 | `@fontsource-variable/public-sans` | 6.0.1 | Font Public Sans (dimuat lokal) |
 | `@fontsource-variable/source-serif-4` | 6.0.2 | Font Source Serif 4 (dimuat lokal) |
 | Vitest | 5.1.2 | Unit test analitik dan guardrail (dev) |
-| `tsx` / `esbuild` | 4.23.16 / 0.28.2 | Menjalankan skrip TypeScript dan bundel (dev) |
-| Prettier | 3.10.3 | Pemformatan kode (dev) |
+| Bun / esbuild | 1.4.4 / 0.28.2 | Package manager, runner skrip TypeScript, dan bundel (dev) |
 | `@types/node`, `@types/pg`, `@types/react`, `@types/react-dom` | 26.6.12, 8.23.1, 19.3.4, 19.3.0 | Definisi tipe TypeScript (dev) |
 | Python | 3.11.9 (uji lokal) / 3.12 (Docker) | Runtime layanan `services/supplier-hub` |
 | FastAPI | 0.170.1 | API Supplier Hub |
@@ -278,12 +277,12 @@ Catatan: Tailwind CSS, shadcn/ui, Recharts, dan Lucide **tidak dipakai**. Antarm
 | `@google/genai` 3.12.0 | Apache-2.0 | `node_modules/@google/genai/LICENSE` |
 | Public Sans (font) | SIL Open Font License 1.1 | `node_modules/@fontsource-variable/public-sans/LICENSE` |
 | Source Serif 4 (font) | SIL Open Font License 1.1 | `node_modules/@fontsource-variable/source-serif-4/LICENSE` |
-| Vitest 5.1.2, tsx 4.23.16, esbuild 0.28.2, Prettier 3.10.3, `@types/*` | MIT | `package.json`, `package-lock.json`, `LICENSE` tiap paket di `node_modules` |
+| Vitest 5.1.2, esbuild 0.28.2, Bun 1.4.4, `@types/*` | MIT | `package.json`, `bun.lock`, `LICENSE` tiap paket di `node_modules` |
 | FastAPI | MIT | Metadata PyPI (`license_expression: MIT`) dan halaman dokumentasi [15] |
 | Uvicorn | BSD-3-Clause | Metadata PyPI (`license_expression: BSD-3-Clause`) |
 | Pydantic | MIT | Metadata PyPI (`license_expression: MIT`) |
 | Supabase (komponen sumber terbuka) | Apache-2.0 | Repositori resmi Supabase; layanan terkelola tunduk pada ketentuan layanan Supabase |
-| Dependensi transitif | Mengikuti lisensi masing-masing paket | `apps/web/package-lock.json`; inventaris lengkap disarankan untuk Lampiran Pitch Deck |
+| Dependensi transitif | Mengikuti lisensi masing-masing paket | `apps/web/bun.lock`; inventaris lengkap disarankan untuk Lampiran Pitch Deck |
 
 **Variabel lingkungan.** Berkas `.env` tidak pernah di-*commit*; hanya `.env.example` yang disertakan.
 

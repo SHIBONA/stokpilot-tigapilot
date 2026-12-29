@@ -7,7 +7,7 @@ Diperbarui: 29 Desember 2026 (draf awal dari Ihsan). Perbarui setiap sync harian
 | Area | PIC | Status | Bukti / catatan |
 | :--- | :--- | :--- | :--- |
 | Arsitektur, skema DB + RLS, loop agen, 8 tool, guardrail HITL | Ihsan | **Selesai (kode + tes)** | `supabase/migrations/0001_schema.sql`, `0002_rls.sql`, `apps/web/lib/agent/*`, `apps/web/tests/*` (50 tes lulus) |
-| Integrasi LLM provider-agnostic (Gemini 2.5 Flash → Groq → gateway OpenAI-compatible Harouter 22 model), prompt v1.0, skema Zod | Ihsan | **Uji live Harouter lulus 29 Des**: 5 iterasi → 3 PO Rp2.824.300 → disetujui → `SENT` (`SH-20261229-…`); uji deterministik dengan email Resend nyata juga lulus (3 email `delivered`) | `lib/agent/llm.ts`, `prompts.ts`, `schemas.ts`; 50 tes Vitest lulus; `.env.local` aktif memakai Harouter |
+| Integrasi LLM provider-agnostic (Gemini 2.5 Flash → Groq → gateway OpenAI-compatible Harouter 22 model), prompt v1.0, skema Zod | Ihsan | **Uji live Harouter lulus 29 Des**: 5 iterasi (7–18 dtk/langkah) → 3 PO Rp2.977.300 → disetujui → `SENT` (`SH-20261229-…`); uji deterministik dengan email Resend nyata juga lulus (3 email `delivered`); uji penuh di Netlify produksi lulus 2x (29 Des 2026) | `lib/agent/llm.ts`, `prompts.ts`, `schemas.ts`; 50 tes Vitest lulus; `.env.local` aktif memakai Harouter |
 | Supplier Hub API (FastAPI) + katalog | Ihsan | **Selesai + uji HTTP live** (lokal port 8001 + Cloudflare quick tunnel, konfirmasi `SH-20261229-…`); repo GitHub `SHIBONA/stokpilot-tigapilot` sudah ter-push; deploy Render **tertahan 402** (butuh payment info di `dashboard.render.com/billing`) | `services/supplier-hub/*` (5 tes pytest lulus); `.env.local` diarahkan ke `http://127.0.0.1:8001` |
 | Resend + Discord webhook | Ihsan | **Resend selesai + uji live 29 Des**: 3 email PO `delivered` ke `ihsan.hailan06@gmail.com` dari `StokPilot <onboarding@resend.dev>`; Discord webhook opsional belum | `lib/agent/email.ts`; kunci *sending-access* `StokPilot App` tersimpan di `apps/web/.env.local` (tidak di-commit); login CLI full-access via OAuth (Windows Credential Manager) |
 | Route API live (`/api/auth/*`, `/api/dashboard`, `/api/history`, `/api/agent/runs*`, `/api/approvals/*`, `/api/reports/*`) | Ihsan | **Selesai + smoke test HTTP lulus** | `apps/web/app/api/**`, `apps/web/scripts/smoke.mjs` |
@@ -15,7 +15,7 @@ Diperbarui: 29 Desember 2026 (draf awal dari Ihsan). Perbarui setiap sync harian
 | Integrasi UI mode `live` ke API tim | Ihsan/Yaris | **Terverifikasi di browser (Chromium/Playwright) 29 Des**: login demo → dashboard (6 kritis) → 3 PO draf → EDIT di bawah MOQ ditolak dengan pesan → Tolak beralasan → revisi BR05 12→9 → Setujui → SENT + laporan CSV/PDF → reload persisten → run kedua 0 PO → riwayat → logout; tanpa page error & tanpa overflow di 390×844 | Uji browser memakai Playwright lokal (skrip tidak di-commit); Yaris tetap perlu uji di perangkatnya |
 | Dataset sintetis, mesin analitik, eval harness | Mikel | **Implementasi awal oleh Ihsan (dependency)**, menunggu review Mikel | `lib/seed.ts`, `lib/analytics/*`, `docs/ANALYTICS.md`, `data/seed/*` |
 | 10 skenario eval + backtest dampak + `EVAL_RESULTS.md` | Mikel | **Belum** | Skenario S1–S10 sebagian sudah tertutup tes otomatis: `tests/analytics.test.ts`, `agent-flow.test.ts`, `agent-llm.test.ts` |
-| Deployment Vercel + Supabase + Render | Mikel (Ihsan backup) | **NETLIFY LIVE 29 Des**: https://stokpilot-tigapilot.netlify.app (site `stokpilot-tigapilot`, tim Galaxy Games) + Postgres **Neon** (`stokpilot`, `aws-ap-southeast-1`) via `DATABASE_URL`; Render tertahan 402 payment info | `netlify.toml`, `apps/web`, `.env.local` tidak di-commit; migrasi Neon via `npm run seed` (bukan Netlify DB: fitur DB ditolak 403 untuk akun Free) |
+| Deployment Vercel + Supabase + Render | Mikel (Ihsan backup) | **NETLIFY LIVE 29 Des**: https://stokpilot-tigapilot.netlify.app (site `stokpilot-tigapilot`, tim Galaxy Games) + Postgres **Neon** (`stokpilot`, `aws-ap-southeast-1`) via `DATABASE_URL`; Render tertahan 402 payment info | `netlify.toml`, `apps/web`, `.env.local` tidak di-commit; migrasi Neon via `bun run seed` (bukan Netlify DB: fitur DB ditolak 403 untuk akun Free); build Netlify memakai Bun (`bun.lock`, `BUN_VERSION=1.4.4`) |
 | Proposal Teknis bagian B, C, D, G | Ihsan | **Draf lengkap** | `docs/proposal/bagian_B_C_D_G.md`, `referensi_ieee.md` (15 referensi terverifikasi) |
 | Proposal bagian A, E, F, H, I + kompilasi PDF | Mikel | **Belum** | Data eval/dampak masih `[MENUNGGU DATA MIKEL]` |
 | Surat Pernyataan Orisinalitas | Ihsan | **Draf isi lengkap**; tinggal pindah ke template resmi, meterai, tanda tangan | `docs/orisinalitas/draf_orisinalitas.md` |
@@ -29,11 +29,11 @@ Diperbarui: 29 Desember 2026 (draf awal dari Ihsan). Perbarui setiap sync harian
 
 ```bash
 cd stokpilot/apps/web
-npm install
-npm run seed -- --reset     # tulis data/seed + services/supplier-hub/catalog.json + isi DB lokal
-npm run check               # tsc --noEmit
-npm test                    # 50 tes Vitest (analitik, guardrail, loop, fallback LLM, HTTP Supplier Hub)
-npm run build && npm start -- -p 3187
+bun install
+bun run seed -- --reset     # tulis data/seed + services/supplier-hub/catalog.json + isi DB lokal
+bun run check               # tsc --noEmit
+bun run test                # 50 tes Vitest (analitik, guardrail, loop, fallback LLM, HTTP Supplier Hub)
+bun run build && bun run start -- -p 3187
 node scripts/smoke.mjs      # smoke test HTTP end-to-end (terminal lain)
 
 cd ../../services/supplier-hub && python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt && .venv/Scripts/python -m pytest -q
@@ -43,5 +43,5 @@ cd ../../services/supplier-hub && python -m venv .venv && .venv/Scripts/pip inst
 
 1. **Ihsan**: tambahkan metode pembayaran di **Render** (`dashboard.render.com/billing`) agar layanan `services/supplier-hub` bisa dibuat (CLI Render sudah login; workspace `Muhammad Ihsan Rafiqi Hailan's workspace`); opsional domain terverifikasi Resend (sekarang memakai `onboarding@resend.dev` → hanya boleh ke `ihsan.hailan06@gmail.com`); deploy Supabase/Vercel atau Netlify (butuh Postgres via `DATABASE_URL`/`NETLIFY_DB_URL`); selesaikan Orisinalitas di template resmi + tanda tangan/meterai; koordinasi unggah Dashboard. Gemini/Groq opsional bila ingin sesuai penyedia di panduan (kode sudah mendukung; `.env.local` aktif memakai Harouter).
 2. **Mikel**: review `lib/analytics` & `lib/seed`; jalankan 10 skenario eval + backtest dampak → `docs/EVAL_RESULTS.md`; lengkapi Proposal A/E/F/H/I; deploy Vercel + Supabase + Render; finalisasi README.
-3. **Yaris**: uji ulang UI mode live di perangkat sendiri (desktop 1280×720 & HP 390×844); perbarui tangkapan layar & rekam video final dari versi produksi (setelah deploy); finalisasi poster + QR setelah URL publik ada; jalankan ulang `npm run offline` bila ingin memperbarui `Buka.html`.
+3. **Yaris**: uji ulang UI mode live di perangkat sendiri (desktop 1280×720 & HP 390×844); perbarui tangkapan layar & rekam video final dari versi produksi (setelah deploy); finalisasi poster + QR setelah URL publik ada; jalankan ulang `bun run offline` bila ingin memperbarui `Buka.html`.
 4. **Tim**: putuskan apakah Tailwind/shadcn (panduan) tetap ditinggalkan (UI Yaris memakai CSS kustom — sudah dicatat di `DECISIONS.md` dan Proposal D.4).

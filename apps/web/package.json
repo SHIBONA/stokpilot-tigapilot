@@ -4,13 +4,14 @@
   "private": true,
   "description": "StokPilot — agen AI back-office restock UMKM (TigaPilot)",
   "license": "MIT",
+  "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "check": "tsc --noEmit",
     "test": "vitest run",
-    "seed": "tsx scripts/seed.ts",
+    "seed": "bun scripts/seed.ts",
     "smoke": "node scripts/smoke.mjs",
     "offline": "node offline.mjs"
   },
@@ -32,8 +33,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
-    "prettier": "^3.10.3",
-    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

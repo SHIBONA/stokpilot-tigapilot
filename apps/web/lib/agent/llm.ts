@@ -28,6 +28,19 @@ export interface LlmProvider {
 
 export type LlmState = { active?: string; failures?: number; switched?: boolean };
 
+export type LlmCallOptions = {
+  /** Batas waktu total untuk seluruh rangkaian percobaan (ms). Default: FALLBACK_BUDGET_MS. */
+  budgetMs?: number;
+  /** Dipanggil sebelum setiap percobaan dengan sisa waktu (ms) agar percobaan tidak melewati batas. */
+  onAttempt?: (provider: LlmProvider, attempt: number, timeoutMs: number) => void;
+};
+
+/** Batas waktu satu panggilan LLM; dipakai invokeWithFallback agar tiap percobaan dipotong sesuai sisa anggaran. */
+export type TimeoutAwareProvider = LlmProvider & {
+  setTimeoutMs?: (ms: number) => void;
+  resetTimeout?: () => void;
+};
+
 export class LlmUnavailableError extends Error {
   constructor(message: string) {
     super(message);
@@ -152,20 +165,35 @@ export class GeminiProvider implements LlmProvider {
 
 /** Provider OpenAI-compatible (Groq, CipRouter, Harouter, atau gateway lain): chat/completions + tool calling. */
 export class OpenAiCompatibleProvider implements LlmProvider {
+  private baseTimeoutMs: number;
+  private timeoutMs: number;
   constructor(
     public name: string,
     private apiKey: string,
     private model: string,
     private baseUrl = "https://api.groq.com/openai/v1",
-    private timeoutMs = 60_000,
-  ) {}
+    timeoutMs = 60_000,
+  ) {
+    this.baseTimeoutMs = timeoutMs;
+    this.timeoutMs = timeoutMs;
+  }
+
+  /** Atur timeout untuk percobaan berikutnya (dipanggil router fallback sesuai sisa anggaran waktu). */
+  setTimeoutMs(ms: number) {
+    this.timeoutMs = Math.max(1000, Math.min(ms, this.baseTimeoutMs));
+  }
+
+  /** Kembalikan ke timeout dasar. */
+  resetTimeout() {
+    this.timeoutMs = this.baseTimeoutMs;
+  }
 
   private async chat(body: Record<string, unknown>): Promise<any> {
     const response = await fetch(`${this.baseUrl}/chat/completions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model: this.model, temperature: 0.2, ...body }),
-      signal: AbortSignal.timeout(this.timeoutMs),
+      signal: AbortSignal.timeout(Math.max(1000, this.timeoutMs)),
     });
     if (!response.ok) {
       const text = await response.text().catch(() => "");
@@ -205,6 +233,7 @@ export class OpenAiCompatibleProvider implements LlmProvider {
       tools,
       tool_choice: "auto",
     });
+    // (timeout diatur invokeWithFallback lewat setTimeoutMs sebelum setiap percobaan)
     const message = data.choices[0].message;
     const calls: PlannedCall[] = (message.tool_calls ?? [])
       .map((call: any) => {
@@ -277,11 +306,11 @@ export function createDefaultProviders(): LlmProvider[] {
   return providers;
 }
 
-/** Timeout per panggilan (dibawah 30 dtk batas fungsi sinkron Netlify; sisa waktu untuk fallback). */
-const CIPROUTER_TIMEOUT_MS = 18_000;
-const HAROUTER_TIMEOUT_MS = 15_000;
-/** Batas total waktu percobaan berantai sebelum menyerah (di bawah 30 dtk Netlify). */
-const FALLBACK_BUDGET_MS = 22_000;
+/** Timeout per panggilan: di bawah batas 30 dtk fungsi sinkron Netlify (termasuk retry + fallback). */
+const CIPROUTER_TIMEOUT_MS = 10_000;
+const HAROUTER_TIMEOUT_MS = 12_000;
+/** Batas total waktu seluruh percobaan berantai sebelum menyerah (di bawah 30 dtk Netlify). */
+const FALLBACK_BUDGET_MS = 25_000;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -296,6 +325,7 @@ async function invokeWithFallback<T extends LlmUsage>(
   providers: LlmProvider[],
   state: LlmState,
   call: (provider: LlmProvider) => Promise<T>,
+  opts: LlmCallOptions = {},
 ): Promise<T & { provider: string; state: LlmState }> {
   if (providers.length === 0) {
     throw new LlmUnavailableError(
@@ -305,22 +335,54 @@ async function invokeWithFallback<T extends LlmUsage>(
   const primary = providers[0];
   const errors: string[] = [];
   const startedAt = Date.now();
+  const budgetMs = opts.budgetMs ?? FALLBACK_BUDGET_MS;
+  const timeoutFor = (provider: LlmProvider) => {
+    const remaining = budgetMs - (Date.now() - startedAt);
+    if (remaining < 1500) return 0;
+    let base = 10_000;
+    if (provider.name === "harouter" || provider.name.startsWith("harouter:")) base = HAROUTER_TIMEOUT_MS;
+    else if (provider.name === "ciprouter" || provider.name === "ciprouter-fallback") base = CIPROUTER_TIMEOUT_MS;
+    return Math.max(1500, Math.min(base, remaining));
+  };
+  const setProviderTimeout = (provider: LlmProvider, ms: number) => {
+    const p = provider as TimeoutAwareProvider;
+    if (typeof p.setTimeoutMs === "function") p.setTimeoutMs(ms);
+  };
+  const runAttempt = async (provider: LlmProvider, attempt: number) => {
+    const timeoutMs = timeoutFor(provider);
+    if (timeoutMs <= 0) throw new Error(`anggaran waktu ${budgetMs / 1000} dtk habis`);
+    setProviderTimeout(provider, timeoutMs);
+    opts.onAttempt?.(provider, attempt, timeoutMs);
+    try {
+      return await call(provider);
+    } finally {
+      const p = provider as TimeoutAwareProvider;
+      if (typeof p.resetTimeout === "function") p.resetTimeout();
+    }
+  };
 
   if (state.switched && state.active) {
     const active = providers.find((p) => p.name === state.active) ?? providers[providers.length - 1];
-    try {
-      const result = await call(active);
-      return { ...result, provider: active.name, state: { active: active.name, failures: 0, switched: true } };
-    } catch (error) {
-      throw new LlmUnavailableError(`Provider cadangan ${active.name} gagal: ${messageOf(error)}`);
+    let activeError: unknown;
+    for (let attempt = 1; attempt <= 2 && timeoutFor(active) > 0; attempt++) {
+      try {
+        const result = await runAttempt(active, attempt);
+        return { ...result, provider: active.name, state: { active: active.name, failures: 0, switched: true } };
+      } catch (error) {
+        activeError = error;
+        errors.push(`${active.name} percobaan ${attempt}: ${messageOf(error)}`);
+      }
     }
+    throw new LlmUnavailableError(
+      `Provider cadangan ${active.name} gagal: ${messageOf(activeError)} (${budgetMs / 1000} dtk)`,
+    );
   }
 
   let failures = state.failures ?? 0;
   let lastError: unknown;
-  while (failures < 2 && Date.now() - startedAt < FALLBACK_BUDGET_MS) {
+  while (failures < 2 && timeoutFor(primary) > 0) {
     try {
-      const result = await call(primary);
+      const result = await runAttempt(primary, failures + 1);
       return { ...result, provider: primary.name, state: { active: primary.name, failures: 0, switched: false } };
     } catch (error) {
       failures++;
@@ -329,12 +391,12 @@ async function invokeWithFallback<T extends LlmUsage>(
     }
   }
   for (const fallback of providers.slice(1)) {
-    if (Date.now() - startedAt >= FALLBACK_BUDGET_MS) {
-      errors.push(`batas waktu ${FALLBACK_BUDGET_MS / 1000} dtk tercapai`);
+    if (timeoutFor(fallback) <= 0) {
+      errors.push(`batas waktu ${budgetMs / 1000} dtk tercapai`);
       break;
     }
     try {
-      const result = await call(fallback);
+      const result = await runAttempt(fallback, 1);
       return {
         ...result,
         provider: fallback.name,
@@ -350,12 +412,22 @@ async function invokeWithFallback<T extends LlmUsage>(
   throw new LlmUnavailableError(`LLM gagal (${chain}): ${messageOf(lastError)}${detail}`.slice(0, 900));
 }
 
-export async function callPlanWithFallback(providers: LlmProvider[], state: LlmState, req: PlanRequest) {
-  return invokeWithFallback(providers, state, (p) => p.generatePlan(req));
+export async function callPlanWithFallback(
+  providers: LlmProvider[],
+  state: LlmState,
+  req: PlanRequest,
+  opts: LlmCallOptions = {},
+) {
+  return invokeWithFallback(providers, state, (p) => p.generatePlan(req), opts);
 }
 
-export async function callDecideWithFallback(providers: LlmProvider[], state: LlmState, req: DecideRequest) {
-  return invokeWithFallback(providers, state, (p) => p.decide(req));
+export async function callDecideWithFallback(
+  providers: LlmProvider[],
+  state: LlmState,
+  req: DecideRequest,
+  opts: LlmCallOptions = {},
+) {
+  return invokeWithFallback(providers, state, (p) => p.decide(req), opts);
 }
 
 export const _test = { parsePlanText, TOOL_TIMEOUT_MS };

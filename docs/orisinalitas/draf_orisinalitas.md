@@ -84,7 +84,7 @@ Kami menyatakan secara jujur bahwa alat AI digunakan sebagai alat bantu pengemba
 
 ### E. Daftar Dependensi *Open-Source* dan Lisensi
 
-Diverifikasi pada 29 Desember 2026 dari `apps/web/package.json`, `apps/web/package-lock.json` (lockfile v3), `apps/web/node_modules/<paket>/package.json` beserta berkas `LICENSE` tiap paket, metadata PyPI, dan dokumentasi resmi.
+Diverifikasi pada 29 Desember 2026 dari `apps/web/package.json`, `apps/web/bun.lock` (lockfile Bun), `apps/web/node_modules/<paket>/package.json` beserta berkas `LICENSE` tiap paket, metadata PyPI, dan dokumentasi resmi.
 
 | Komponen | Versi | Lisensi | Dasar verifikasi |
 | :--- | :--- | :--- | :--- |
@@ -99,9 +99,8 @@ Diverifikasi pada 29 Desember 2026 dari `apps/web/package.json`, `apps/web/packa
 | Public Sans (font, via `@fontsource-variable/public-sans`) | 6.0.1 (paket) | SIL Open Font License 1.1 | `node_modules/@fontsource-variable/public-sans/LICENSE` |
 | Source Serif 4 (font, via `@fontsource-variable/source-serif-4`) | 6.0.2 (paket) | SIL Open Font License 1.1 | `node_modules/@fontsource-variable/source-serif-4/LICENSE` |
 | Vitest | 5.1.2 | MIT | `node_modules/vitest/package.json` & `LICENSE.md` |
-| tsx | 4.23.16 | MIT | `node_modules/tsx/package.json` & `LICENSE` |
+| Bun | 1.4.4 | MIT | `node_modules/bun` tidak ada (biner); lisensi MIT di repositori resmi oven-sh/bun; `bun.lock` |
 | esbuild | 0.28.2 | MIT | `node_modules/esbuild/package.json` & `LICENSE.md` |
-| Prettier | 3.10.3 | MIT | `node_modules/prettier/package.json` & `LICENSE` |
 | `@types/node`, `@types/pg`, `@types/react`, `@types/react-dom` | 26.6.12, 8.23.1, 19.3.4, 19.3.0 | MIT | `node_modules/@types/*/package.json` & `LICENSE` |
 | FastAPI | `[KONFIRMASI TIM: versi di services/supplier-hub/requirements.txt]` | MIT | Metadata PyPI (`license_expression: MIT`) dan halaman dokumentasi resmi |
 | Uvicorn | `[KONFIRMASI TIM: versi di services/supplier-hub/requirements.txt]` | BSD-3-Clause | Metadata PyPI (`license_expression: BSD-3-Clause`) |
@@ -113,7 +112,7 @@ Diverifikasi pada 29 Desember 2026 dari `apps/web/package.json`, `apps/web/packa
 **Catatan penting:**
 
 - **Tailwind CSS, shadcn/ui, Recharts, dan Lucide TIDAK dipakai** pada repositori aktual dan tidak boleh dicantumkan sebagai dependensi terpakai. Antarmuka memakai CSS kustom (`apps/web/app/style.css`) dan font lokal melalui Fontsource. Daftar di panduan awal (Tailwind MIT, shadcn/ui MIT, Recharts MIT, Lucide ISC) adalah asumsi yang tidak sesuai kode.
-- Dependensi transitif mengikuti lisensi masing-masing paket yang tercatat di `package-lock.json`; inventaris lengkap dapat dilampirkan pada Pitch Deck dan README.
+- Dependensi transitif mengikuti lisensi masing-masing paket yang tercatat di `bun.lock`; inventaris lengkap dapat dilampirkan pada Pitch Deck dan README.
 - Berkas `LICENSE` repositori memakai lisensi MIT dan README wajib memuat bagian *acknowledgments*; `[KONFIRMASI TIM: pastikan LICENSE dan README sudah memuat daftar lisensi yang sama dengan tabel ini]`.
 
 ### F. Pernyataan Tidak Ada Bagian dari Proyek Lama
@@ -160,7 +159,7 @@ Anggota Tim TigaPilot:
 - [ ] Identitas (nama lengkap, NIM/NISN, institusi, kontak) sama persis dengan data di Dashboard Peserta.
 - [ ] Deklarasi alat AI sudah dikonfirmasi seluruh anggota: hanya alat yang benar-benar dipakai yang dicantumkan; Gemini 2.5 Flash dan Llama 3.3 70B via Groq tercantum sebagai komponen runtime produk.
 - [ ] Deklarasi data sintetis dan sandbox Supplier Hub sudah sesuai (24 SKU, 60 hari, 3 pemasok, data sintetis, Resend nyata bila API key diisi).
-- [ ] Daftar dependensi dan lisensi sama dengan `apps/web/package.json`, `package-lock.json`, `services/supplier-hub/requirements.txt`, dan README; Tailwind/shadcn/ui/Recharts/Lucide tidak tercantum sebagai dependensi terpakai.
+- [ ] Daftar dependensi dan lisensi sama dengan `apps/web/package.json`, `bun.lock`, `services/supplier-hub/requirements.txt`, dan README; Tailwind/shadcn/ui/Recharts/Lucide tidak tercantum sebagai dependensi terpakai.
 - [ ] Versi FastAPI, Uvicorn, dan Pydantic sudah diisi dari `requirements.txt`.
 - [ ] Pernyataan tidak ada bagian dari proyek lama sudah diisi dan tanggal pengembangan dikonfirmasi.
 - [ ] Ditandatangani ketua dengan tanda tangan digital + meterai digital (e-Meterai) dan bertanggal 4–5 Januari 2027.
