@@ -65,7 +65,7 @@ describe("HttpSupplierClient ke Supplier Hub (FastAPI)", () => {
     const client = new HttpSupplierClient(baseUrl, "kunci-rahasia", 5000);
     expect(client.mode).toBe("http");
     const all = await client.getAllOffers();
-    expect(all).toHaveLength(72);
+    expect(all).toHaveLength(144);
     const offers = await client.getOffers("BR05");
     expect(offers).toHaveLength(3);
     expect(offers[0]).toMatchObject({ supplier_id: expect.any(String), moq: expect.any(Number), stock_available: expect.any(Number) });

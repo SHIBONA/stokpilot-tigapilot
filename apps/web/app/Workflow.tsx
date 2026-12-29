@@ -138,7 +138,7 @@ function simulate(state: Run) {
   const stages = [
     [
       "get_inventory_status",
-      "24 SKU",
+      "48 SKU",
       safe ? "Stok mencukupi" : "3 SKU kritis",
     ],
     ["get_sales_history", "28 hari", "Riwayat penjualan tersedia"],

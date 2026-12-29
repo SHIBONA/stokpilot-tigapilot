@@ -91,7 +91,7 @@ describe("OpenAiCompatibleProvider (Groq/Harouter)", () => {
     requests.length = 0;
     mode = "ok";
     const provider = new OpenAiCompatibleProvider("harouter", "key-uji", "deepseek-v4.1-flash-1017", baseUrl, 5000);
-    const plan = await provider.generatePlan({ instruction: "Restock", budgetIdr: 3_000_000, storeSummary: "24 SKU" });
+    const plan = await provider.generatePlan({ instruction: "Restock", budgetIdr: 3_000_000, storeSummary: "48 SKU" });
     expect(plan.plan).toEqual(["Cek stok", "Hitung restock", "Buat draf"]);
     expect(plan.tokensIn).toBe(12);
     expect(requests[0].body.response_format).toEqual({ type: "json_object" });

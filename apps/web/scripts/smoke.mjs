@@ -1,8 +1,8 @@
 /**
  * Smoke test HTTP end-to-end terhadap server StokPilot yang sedang berjalan.
- * Pemakaian: npm run build && npm start -- -p 3187  (terminal 1)
+ * Pemakaian: bun run build && bun run start -- -p 3187  (terminal 1)
  *            node scripts/smoke.mjs                   (terminal 2)
- * Server harus memakai DB demo yang sudah di-seed (npm run seed -- --reset).
+ * Server harus memakai DB demo yang sudah di-seed (bun run seed -- --reset).
  */
 import assert from "node:assert/strict";
 
@@ -76,7 +76,7 @@ while (["PLANNING", "RUNNING"].includes(state.status) && steps < 12) {
 log(state.status === "WAITING_APPROVAL", `Step agen (${steps} panggilan) → ${state.status}`);
 log(state.orders.length === 3, `Draf PO: ${state.orders.length} PO`);
 const total = state.orders.reduce((s, o) => s + o.total_idr, 0);
-log(total === 2977300 && total <= 3000000, `Total draf Rp${total.toLocaleString("id-ID")} ≤ anggaran`);
+log(total === 2985300 && total <= 3000000, `Total draf Rp${total.toLocaleString("id-ID")} ≤ anggaran`);
 log(state.orders.every((o) => o.status === "DRAFT"), "Semua PO berstatus DRAFT sebelum persetujuan");
 log(!JSON.stringify(state).includes("approval_token"), "approval_token tidak bocor di respons API");
 log(
@@ -126,7 +126,7 @@ log(again.status === 409, "Klik Setujui dua kali → 409 (tidak kirim ulang)");
 const csvRes = await call(`/api/reports/${run.id}?format=csv`);
 const csv = await csvRes.text();
 log(csvRes.status === 200 && /text\/csv/.test(csvRes.headers.get("content-type") || ""), "GET laporan CSV → text/csv");
-log(csv.includes('"BR05","Beras 5 kg","12"') && csv.includes("SIM-"), "CSV memuat item, harga, konfirmasi");
+log(csv.includes('"BR05","Beras 5 kg","13"') && csv.includes("SIM-"), "CSV memuat item, harga, konfirmasi");
 
 const pdfRes = await call(`/api/reports/${run.id}?format=pdf`);
 const pdfBuf = Buffer.from(await pdfRes.arrayBuffer());

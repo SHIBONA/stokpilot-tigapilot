@@ -4,7 +4,7 @@
 
 | ID | Skenario panduan | Cakupan tes otomatis saat ini | Status |
 | :--- | :--- | :--- | :--- |
-| S1 | Normal, budget Rp3.000.000 → 2–3 PO draf, total ≤ budget, semua item beralasan | `analytics.test.ts` › "S1 ..." & `agent-flow.test.ts` › "S1 alur lengkap ..." (8 item, 3 PO, Rp2.977.300) | Lulus (mode deterministik) |
+| S1 | Normal, budget Rp3.000.000 → 2–3 PO draf, total ≤ budget, semua item beralasan | `analytics.test.ts` › "S1 ..." & `agent-flow.test.ts` › "S1 alur lengkap ..." (8 item, 3 PO, Rp2.985.300) | Lulus (mode deterministik) |
 | S2 | Budget ketat Rp300.000 → hanya SKU paling kritis, total ≤ budget | `analytics.test.ts` › "S2 ..." (BR05 4 + GP01 1 = Rp295.500) | Lulus (deterministik) |
 | S3 | Semua stok aman → 0 PO, lapor ringkas | `analytics.test.ts` › "S3 ...", `agent-flow.test.ts` › "S3 ...", smoke test HTTP run kedua | Lulus |
 | S4 | Supplier Hub timeout/5xx → retry 1×, error jelas, tanpa PO palsu | `supplier-http.test.ts` (5xx → retry → gagal setelah 2 percobaan), `agent-flow.test.ts` › "S4 ..." (run FAILED, 0 PO) | Lulus |

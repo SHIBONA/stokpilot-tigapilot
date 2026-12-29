@@ -77,7 +77,7 @@ Kami menyatakan secara jujur bahwa alat AI digunakan sebagai alat bantu pengemba
 
 ### D. Deklarasi Data Sintetis dan Layanan Simulasi
 
-1. **Seluruh data yang digunakan dalam aplikasi, tangkapan layar, poster, video, dan evaluasi adalah data sintetis** yang dihasilkan skrip *seed* deterministik (`SEED=42`): 24 SKU (6 kategori × 4 SKU: minuman; mi dan makanan instan; bumbu dan bahan masak; perawatan diri; kebersihan rumah; kebutuhan bayi), 60 hari riwayat penjualan, dan 3 pemasok fiktif (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya).
+1. **Seluruh data yang digunakan dalam aplikasi, tangkapan layar, poster, video, dan evaluasi adalah data sintetis** yang dihasilkan skrip *seed* deterministik (`SEED=42`): 48 SKU (8 kategori × 6 SKU: minuman; mi dan makanan instan; bumbu dan bahan masak; perawatan diri; kebersihan rumah; kebutuhan bayi; makanan ringan; kesehatan), 60 hari riwayat penjualan, dan 3 pemasok fiktif (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya).
 2. **Tidak ada data pribadi, data pelanggan, data keuangan, atau data pemasok nyata** yang diproses, disimpan, atau ditampilkan. Nama toko dan akun demo juga fiktif.
 3. **Supplier Hub adalah *sandbox partner API***: layanan FastAPI terpisah dengan kontrak HTTP nyata (header `X-API-Key`, endpoint `GET /health`, `GET /v1/offers?sku=`, `POST /v1/orders` yang idempoten), tetapi katalog dan pesanannya sintetis. Pengiriman email PO melalui Resend adalah pengiriman nyata ke inbox tim bila `RESEND_API_KEY` diisi; tanpa kunci tersebut, mode lokal menjalankan simulasi yang ditandai jelas di antarmuka.
 4. Seluruh materi lomba (proposal, poster, video, Pitch Deck) mencantumkan keterangan "data sintetis" atau "hasil uji data sintetis" pada bagian yang menampilkan angka.
@@ -158,7 +158,7 @@ Anggota Tim TigaPilot:
 - [ ] Semua penanda `[KONFIRMASI TIM: ...]` sudah dihapus dan diisi.
 - [ ] Identitas (nama lengkap, NIM/NISN, institusi, kontak) sama persis dengan data di Dashboard Peserta.
 - [ ] Deklarasi alat AI sudah dikonfirmasi seluruh anggota: hanya alat yang benar-benar dipakai yang dicantumkan; Gemini 2.5 Flash dan Llama 3.3 70B via Groq tercantum sebagai komponen runtime produk.
-- [ ] Deklarasi data sintetis dan sandbox Supplier Hub sudah sesuai (24 SKU, 60 hari, 3 pemasok, data sintetis, Resend nyata bila API key diisi).
+- [ ] Deklarasi data sintetis dan sandbox Supplier Hub sudah sesuai (48 SKU, 8 kategori, 60 hari, 3 pemasok, data sintetis, Resend nyata bila API key diisi).
 - [ ] Daftar dependensi dan lisensi sama dengan `apps/web/package.json`, `bun.lock`, `services/supplier-hub/requirements.txt`, dan README; Tailwind/shadcn/ui/Recharts/Lucide tidak tercantum sebagai dependensi terpakai.
 - [ ] Versi FastAPI, Uvicorn, dan Pydantic sudah diisi dari `requirements.txt`.
 - [ ] Pernyataan tidak ada bagian dari proyek lama sudah diisi dan tanggal pengembangan dikonfirmasi.

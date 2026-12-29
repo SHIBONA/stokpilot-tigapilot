@@ -67,7 +67,7 @@ Total kata narasi: **316 kata**. Pada rentang 2,2–2,6 kata/detik, durasi ucap 
 ### H-1 dan 30 Menit Sebelum Rekaman
 
 - [ ] Pastikan aplikasi produksi, Supabase, dan Supplier Hub (Render) hidup; lakukan *ping* `GET /health` dan panaskan aplikasi ±15 menit sebelum merekam agar Render tidak tidur.
-- [ ] Reset basis data ke *seed* baseline **30 menit sebelum rekaman** (akun demo, 24 SKU, 60 hari, 3 pemasok, 5–6 SKU di bawah ROP); jalankan 1 run penuh untuk uji, lalu **reset lagi** agar rekaman dimulai dari kondisi bersih. `[KONFIRMASI TIM: pastikan skrip reset/seed produksi tersedia dan idempoten]`
+- [ ] Reset basis data ke *seed* baseline **30 menit sebelum rekaman** (akun demo, 48 SKU, 8 kategori, 60 hari, 3 pemasok, 8 SKU di bawah ROP); jalankan 1 run penuh untuk uji, lalu **reset lagi** agar rekaman dimulai dari kondisi bersih. `[KONFIRMASI TIM: pastikan skrip reset/seed produksi tersedia dan idempoten]`
 - [ ] Uji alur penuh sekali tanpa merekam (login demo → instruksi Rp3.000.000 → tool → Approval Center → Ubah satu item → Setujui → SENT → email masuk → laporan). Lakukan latihan bicara **2× tanpa merekam** dengan stopwatch.
 - [ ] Siapkan akun inbox email (`PO_SANDBOX_INBOX`) dalam keadaan login di tab terpisah dan bersih dari email PO lama; siapkan juga dashboard Supplier Hub bila ingin menunjukkan konfirmasi.
 - [ ] Pastikan kuota Gemini/Groq dan Resend aman; siapkan API key cadangan; catat `AGENT_MODE=auto`.

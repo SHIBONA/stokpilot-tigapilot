@@ -119,7 +119,7 @@
 - **Frontend + API:** Next.js 15 App Router + React 19 + TypeScript di Vercel; UI dan Route Handlers API berada di `apps/web`.
 - **Data & auth:** Supabase PostgreSQL + Auth + RLS di produksi; pengembangan lokal memakai PGlite (Postgres WASM) tanpa `DATABASE_URL`, dan `pg` ke PostgreSQL Supabase bila `DATABASE_URL` diisi. Sesi memakai *cookie* HttpOnly bertanda HMAC-SHA256.
 - **Agen:** Agent Orchestrator buatan sendiri (maks. 12 iterasi) memanggil Gemini 2.5 Flash melalui `@google/genai` (*native function calling*); cadangan Llama 3.3 70B di Groq; mode deterministik sebagai *degraded mode* tanpa LLM.
-- **Tool & layanan eksternal:** 8 tool tervalidasi Zod; Supplier Hub adalah layanan FastAPI terpisah di Render dengan katalog sintetis 24 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), dilindungi `X-API-Key`, menyediakan `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` idempoten; email PO dikirim nyata lewat Resend; Discord webhook opsional.
+- **Tool & layanan eksternal:** 8 tool tervalidasi Zod; Supplier Hub adalah layanan FastAPI terpisah di Render dengan katalog sintetis 48 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), dilindungi `X-API-Key`, menyediakan `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` idempoten; email PO dikirim nyata lewat Resend; Discord webhook opsional.
 - **Batas kepercayaan:** semua API key dan *service role* hanya di server; pemilik toko melihat data miliknya sendiri melalui RLS.
 
 **Transisi:** "Dengan arsitektur ini, bagaimana agen mengambil keputusan?"

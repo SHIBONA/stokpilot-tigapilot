@@ -61,7 +61,7 @@ describe("tool get_inventory_status: filter kategori", () => {
     const all = await executeTool("get_inventory_status", {}, tctx);
     expect(all.ok).toBe(true);
     const total = (all as any).result.total_sku;
-    expect(total).toBe(24);
+    expect(total).toBe(48);
     for (const alias of ["all", "semua", "*", "", "  ", null]) {
       const res = await executeTool("get_inventory_status", { category: alias }, tctx);
       expect(res.ok).toBe(true);
@@ -70,7 +70,7 @@ describe("tool get_inventory_status: filter kategori", () => {
     const minuman = await executeTool("get_inventory_status", { category: "minuman" }, tctx);
     expect(minuman.ok).toBe(true);
     const items = (minuman as any).result.items;
-    expect(items).toHaveLength(4);
+    expect(items).toHaveLength(6);
     expect(items.every((i: any) => i.category === "Minuman")).toBe(true);
 
     const bad = await executeTool("get_inventory_status", { category: "Elektronik" }, tctx);
@@ -113,7 +113,7 @@ describe("S1 alur lengkap deterministik: instruksi → draf → setujui → ekse
     expect(waiting.orders).toHaveLength(3);
     const total = waiting.orders.reduce((sum, o) => sum + o.total_idr, 0);
     expect(total).toBeLessThanOrEqual(3_000_000);
-    expect(total).toBe(2_977_300);
+    expect(total).toBe(2_985_300);
     for (const order of waiting.orders) {
       expect(order.status).toBe("DRAFT");
       expect(order.items.length).toBeGreaterThan(0);
@@ -187,7 +187,7 @@ describe("S1 alur lengkap deterministik: instruksi → draf → setujui → ekse
     expect(data.total_idr).toBe(total);
     const csv = buildCsv(data);
     expect(csv.startsWith("\ufeff")).toBe(true);
-    expect(csv).toContain('"BR05","Beras 5 kg","12"');
+    expect(csv).toContain('"BR05","Beras 5 kg","13"');
     expect(csv).toContain("SIM-");
     const pdf = await buildPdf(data);
     expect(Buffer.from(pdf.slice(0, 5)).toString("latin1")).toBe("%PDF-");
@@ -229,7 +229,7 @@ describe("S5 penolakan beralasan → agen merevisi draf", () => {
     const revised = await stepRun(ctx, waiting.id);
     expect(revised.status).toBe("WAITING_APPROVAL");
     const lines = revised.orders.flatMap((o) => o.items);
-    expect(lines.find((l) => l.sku === "BR05")!.qty).toBe(9);
+    expect(lines.find((l) => l.sku === "BR05")!.qty).toBe(10);
     const totalRevised = revised.orders.reduce((s, o) => s + o.total_idr, 0);
     expect(totalRevised).toBeLessThan(totalBefore);
     expect(revised.audit_logs.some((a) => a.actor === "AGENT" && /draf revisi/i.test(a.action))).toBe(true);
@@ -255,8 +255,8 @@ describe("S6 ubah qty/pemasok via EDIT: validasi ketat & harga dari katalog", ()
       status: 400,
       code: "BELOW_MOQ",
     });
-    // BR05 qty 100 → 7.000.000 > 3.000.000
-    const overBudget = edits.map((e) => (e.sku === "BR05" ? { ...e, qty: 100 } : e));
+    // BR05 qty 50 → 3.500.000 > 3.000.000 (masih ≤ stok tersedia, min. 60)
+    const overBudget = edits.map((e) => (e.sku === "BR05" ? { ...e, qty: 50 } : e));
     await expect(decideApproval(ctx, waiting.id, { decision: "EDIT", edits: overBudget })).rejects.toMatchObject({
       status: 400,
       code: "BUDGET_EXCEEDED",

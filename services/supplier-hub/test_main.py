@@ -28,7 +28,7 @@ def test_offers_wajib_api_key():
 
 def test_offers_semua_dan_per_sku():
     semua = client.get("/v1/offers", headers=HEADERS).json()
-    assert semua["count"] == 72
+    assert semua["count"] == 144
     assert {o["supplier_id"] for o in semua["offers"]} == {"SM", "AG", "GJ"}
     br05 = client.get("/v1/offers?sku=BR05", headers=HEADERS).json()
     assert br05["count"] == 3

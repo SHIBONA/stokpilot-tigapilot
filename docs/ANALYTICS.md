@@ -42,10 +42,10 @@ Untuk tiap item, urut kandidat berdasarkan `unit_price_idr`, lalu `lead_time_day
 
 ## 6. Hasil seed final (SEED=42, tanggal akhir 29 Des 2026)
 
-- 24 SKU (6 kategori × 4), 3.068 baris penjualan 60 hari, 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), 72 penawaran.
-- Baseline: **6 Kritis, 2 Waspada, 16 Aman**.
-- Anggaran Rp3.000.000 → **8 item kandidat, 8 didanai** (estimasi Rp2.977.300), **3 PO** setelah pemilihan pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), total aktual **Rp2.977.300** (99,2% anggaran). Tidak ada kandidat yang terbuang; KB02 (Waspada) otomatis diturunkan dari 24 → 18 pcs agar muat anggaran.
-- Anggaran Rp300.000 → BR05 4 pcs (Rp280.000) + GP01 1 pcs (Rp15.500) = Rp295.500; item lain dilewati dengan alasan.
+- 48 SKU (8 kategori × 6), 5.615 baris penjualan 60 hari, 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), 144 penawaran.
+- Baseline: **6 Kritis, 2 Waspada, 40 Aman**.
+- Anggaran Rp3.000.000 → **8 item kandidat, 8 didanai** (estimasi Rp2.985.300), **3 PO** setelah pemilihan pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), total aktual **Rp2.985.300** (99,5% anggaran). Tidak ada kandidat yang terbuang; MR02 (Waspada) otomatis diturunkan dari 20 → 10 pcs agar muat anggaran.
+- Anggaran Rp300.000 → MI01 100 pcs (Rp300.000); item lain dilewati dengan alasan.
 - Setelah run pertama disetujui (`on_order` bertambah), run kedua dengan anggaran yang sama menghasilkan **0 kandidat** → selesai "Semua stok aman. Tidak ada PO yang perlu dibuat."
 
 Nilai-nilai ini berasal dari `bun run seed -- --reset` dan diuji di `apps/web/tests/analytics.test.ts` serta smoke test HTTP.

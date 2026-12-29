@@ -7,7 +7,7 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 - Live app: `[ISI: URL Vercel]` · `/preview` publik (target QR poster)
 - Video demonstrasi: `[ISI: URL YouTube Unlisted/Drive]` · Repositori: `[ISI: URL GitHub publik]`
 
-> Semua data adalah **data sintetis** (24 SKU, 60 hari penjualan, 3 pemasok). Supplier Hub adalah *sandbox partner API* dengan kontrak nyata (HTTP + API key) dan katalog sintetis.
+> Semua data adalah **data sintetis** (48 SKU, 8 kategori, 60 hari penjualan, 3 pemasok). Supplier Hub adalah *sandbox partner API* dengan kontrak nyata (HTTP + API key) dan katalog sintetis.
 
 ---
 
@@ -132,10 +132,10 @@ Render: deploy folder `services/supplier-hub` (Dockerfile tersedia), set `SUPPLI
 
 ## 7. Contoh Penggunaan
 
-1. Login demo → `/dashboard`: KPI **SKU kritis 6**, nilai stok **Rp5.581.500**, anggaran terakhir, status terakhir.
+1. Login demo → `/dashboard`: KPI **SKU kritis 6**, nilai stok **Rp10.907.400**, anggaran terakhir, status terakhir.
 2. Tulis: *"Siapkan restock minggu ini, anggaran Rp3.000.000, prioritaskan barang kritis."* → **Mulai rencana**.
-3. `/runs/[id]`: Rencana Kerja muncul; timeline menampilkan `PLAN`, `get_inventory_status` (24 SKU: 6 Kritis, 2 Waspada, 16 Aman), `get_sales_history` (28 hari), `compute_restock_plan` (8 item, estimasi Rp2.977.300), `search_supplier_offers` (8 SKU × 3 pemasok), `create_draft_purchase_orders` → **Waiting Approval** (6 iterasi).
-4. **Approval Center**: 3 PO draf (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), total **Rp2.977.300 / Rp3.000.000**, alasan per item. Coba **Ubah** qty di bawah MOQ atau melebihi anggaran → ditolak dengan pesan jelas; **Tolak** dengan alasan *"Kurangi jumlah beras."* → agen merevisi BR05 12 → 9 pcs; atau **Setujui Semua**.
+3. `/runs/[id]`: Rencana Kerja muncul; timeline menampilkan `PLAN`, `get_inventory_status` (48 SKU: 6 Kritis, 2 Waspada, 40 Aman), `get_sales_history` (28 hari), `compute_restock_plan` (8 item, estimasi Rp2.985.300), `search_supplier_offers` (8 SKU × 3 pemasok), `create_draft_purchase_orders` → **Waiting Approval** (5 iterasi).
+4. **Approval Center**: 3 PO draf (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), total **Rp2.985.300 / Rp3.000.000**, alasan per item. Coba **Ubah** qty di bawah MOQ atau melebihi anggaran → ditolak dengan pesan jelas; **Tolak** dengan alasan *"Kurangi jumlah beras."* → agen merevisi BR05 13 → 10 pcs; atau **Setujui Semua**.
 5. **Selesai**: PO `SENT` + nomor konfirmasi Supplier Hub + message id email, `on_order` bertambah, audit log tercatat, **Unduh CSV / PDF** (`/api/reports/:runId?format=csv|pdf`).
 6. Jalankan lagi dengan anggaran sama → semua stok aman → selesai tanpa PO ("Semua stok aman. Tidak ada PO yang perlu dibuat.").
 

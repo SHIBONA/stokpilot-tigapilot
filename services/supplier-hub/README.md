@@ -1,6 +1,6 @@
 # Supplier Hub — StokPilot (sandbox partner API)
 
-Layanan FastAPI terpisah yang mensimulasikan API katalog pemasok grosir. Kontraknya nyata (HTTP + API key + idempotency), datanya **sintetis** (24 SKU, 3 pemasok, 72 penawaran) dan dibaca dari `catalog.json` (dihasilkan `npm run seed` di `apps/web`).
+Layanan FastAPI terpisah yang mensimulasikan API katalog pemasok grosir. Kontraknya nyata (HTTP + API key + idempotency), datanya **sintetis** (48 SKU, 8 kategori, 3 pemasok, 144 penawaran) dan dibaca dari `catalog.json` (dihasilkan `npm run seed` di `apps/web`).
 
 ## Menjalankan
 
@@ -22,7 +22,7 @@ Semua `/v1/*` wajib header `X-API-Key` (default lokal bila env kosong: `stokpilo
 
 | Method & path | Request | Respons |
 | :--- | :--- | :--- |
-| `GET /health` | — | `200 {"status":"ok","service":"supplier-hub","offers":72}` |
+| `GET /health` | — | `200 {"status":"ok","service":"supplier-hub","offers":144}` |
 | `GET /v1/offers` | query opsional `sku` | `200 {"count": n, "offers":[{"sku","supplier_id","supplier_name","unit_price_idr","moq","lead_time_days","stock_available"}]}`; SKU tak dikenal → `count: 0` |
 | `POST /v1/orders` | header `Idempotency-Key` (disarankan = `po_id`); body `{"po_id","supplier_id","items":[{"sku","qty","unit_price_idr"}]}` | `200 {"po_id","supplier_id","confirmation_no":"SH-YYYYMMDD-XXXXXX","status":"ACCEPTED","accepted_at","total_idr","idempotent_replay":false}` |
 

@@ -11,7 +11,7 @@ const g = globalThis as unknown as { __stokpilotSeedPromise?: Promise<void> };
 
 /**
  * DB siap pakai untuk route handler. Bila basis data masih kosong (pengembangan lokal),
- * data demo sintetis (24 SKU, 60 hari, 3 supplier) di-seed otomatis.
+ * data demo sintetis (48 SKU, 60 hari, 3 supplier) di-seed otomatis.
  * Set STOKPILOT_AUTOSEED=0 untuk mematikan.
  */
 export async function getReadyDb(): Promise<Db> {

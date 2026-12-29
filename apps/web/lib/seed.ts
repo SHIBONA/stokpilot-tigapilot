@@ -46,36 +46,71 @@ export const SKU_SPECS: SkuSpec[] = [
   // Minuman
   { sku: "MN01", name: "Air Mineral 600 ml", category: "Minuman", pack_size: 12, unit_cost_idr: 3200, mu: 9, role: "kritis", cheapest: "AG", margin: 1.2 },
   { sku: "MN02", name: "Teh Botol 350 ml", category: "Minuman", pack_size: 12, unit_cost_idr: 3600, mu: 7, role: "aman", cheapest: "AG", margin: 1.18 },
-  { sku: "MN03", name: "Kopi Sachet 20 g", category: "Minuman", pack_size: 10, unit_cost_idr: 1700, mu: 11, role: "waspada", cheapest: "AG", margin: 1.22 },
+  { sku: "MN03", name: "Kopi Sachet 20 g", category: "Minuman", pack_size: 10, unit_cost_idr: 1700, mu: 11, role: "aman", cheapest: "AG", margin: 1.22 },
   { sku: "MN04", name: "Susu UHT 250 ml", category: "Minuman", pack_size: 12, unit_cost_idr: 5200, mu: 5, role: "aman", cheapest: "SM", margin: 1.18 },
+  { sku: "MN05", name: "Teh Kotak 250 ml", category: "Minuman", pack_size: 12, unit_cost_idr: 4200, mu: 6, role: "aman", cheapest: "SM", margin: 1.2 },
+  { sku: "MN06", name: "Minuman Isotonik 500 ml", category: "Minuman", pack_size: 6, unit_cost_idr: 6500, mu: 2.5, role: "aman", cheapest: "GJ", margin: 1.2 },
   // Mi & Makanan Instan
   { sku: "MI01", name: "Mi Instan Goreng", category: "Mi & Makanan Instan", pack_size: 10, unit_cost_idr: 3000, mu: 15, role: "kritis", cheapest: "SM", margin: 1.2 },
   { sku: "MI02", name: "Mi Instan Kuah Ayam", category: "Mi & Makanan Instan", pack_size: 10, unit_cost_idr: 2900, mu: 10, role: "kritis", cheapest: "GJ", margin: 1.2 },
   { sku: "MI03", name: "Mi Telur Kering 200 g", category: "Mi & Makanan Instan", pack_size: 5, unit_cost_idr: 8500, mu: 2, role: "aman", cheapest: "SM", margin: 1.2 },
   { sku: "MI04", name: "Sereal Instan 200 g", category: "Mi & Makanan Instan", pack_size: 6, unit_cost_idr: 14000, mu: 1.2, role: "aman", cheapest: "GJ", margin: 1.2 },
+  { sku: "MI05", name: "Mi Instan Kari Ayam", category: "Mi & Makanan Instan", pack_size: 10, unit_cost_idr: 3100, mu: 12, role: "aman", cheapest: "AG", margin: 1.2 },
+  { sku: "MI06", name: "Bihun Instan 60 g", category: "Mi & Makanan Instan", pack_size: 10, unit_cost_idr: 2500, mu: 5, role: "aman", cheapest: "SM", margin: 1.2 },
   // Bumbu & Bahan Masak
   { sku: "BR05", name: "Beras 5 kg", category: "Bumbu & Bahan Masak", pack_size: 1, unit_cost_idr: 70000, mu: 1.4, role: "kritis", cheapest: "SM", margin: 1.15 },
   { sku: "MG02", name: "Minyak Goreng 2 L", category: "Bumbu & Bahan Masak", pack_size: 2, unit_cost_idr: 34000, mu: 1.7, role: "kritis", cheapest: "AG", margin: 1.16 },
   { sku: "GP01", name: "Gula Pasir 1 kg", category: "Bumbu & Bahan Masak", pack_size: 1, unit_cost_idr: 15500, mu: 2.5, role: "kritis", cheapest: "SM", margin: 1.18 },
   { sku: "BM04", name: "Kecap Manis 275 ml", category: "Bumbu & Bahan Masak", pack_size: 6, unit_cost_idr: 8500, mu: 2.2, role: "aman", cheapest: "AG", margin: 1.2 },
+  { sku: "BM05", name: "Tepung Terigu 1 kg", category: "Bumbu & Bahan Masak", pack_size: 1, unit_cost_idr: 12000, mu: 1.2, role: "aman", cheapest: "AG", margin: 1.18 },
+  { sku: "BM06", name: "Saus Sambal 135 ml", category: "Bumbu & Bahan Masak", pack_size: 6, unit_cost_idr: 7500, mu: 1.8, role: "aman", cheapest: "SM", margin: 1.2 },
   // Perawatan Diri
   { sku: "PD01", name: "Sabun Mandi Batang 100 g", category: "Perawatan Diri", pack_size: 6, unit_cost_idr: 4200, mu: 4, role: "aman", cheapest: "SM", margin: 1.2 },
   { sku: "PD02", name: "Shampo Sachet 8 ml", category: "Perawatan Diri", pack_size: 12, unit_cost_idr: 700, mu: 10, role: "aman", cheapest: "AG", margin: 1.25 },
   { sku: "PD03", name: "Pasta Gigi 120 g", category: "Perawatan Diri", pack_size: 6, unit_cost_idr: 12000, mu: 1.5, role: "aman", cheapest: "SM", margin: 1.2 },
   { sku: "PD04", name: "Pembalut 10 Lembar", category: "Perawatan Diri", pack_size: 6, unit_cost_idr: 11000, mu: 1.1, role: "aman", cheapest: "GJ", margin: 1.2 },
+  { sku: "PD05", name: "Sabun Mandi Cair 250 ml", category: "Perawatan Diri", pack_size: 6, unit_cost_idr: 13500, mu: 1.3, role: "aman", cheapest: "AG", margin: 1.2 },
+  { sku: "PD06", name: "Sikat Gigi 1 pcs", category: "Perawatan Diri", pack_size: 12, unit_cost_idr: 4500, mu: 1.6, role: "aman", cheapest: "GJ", margin: 1.2 },
   // Kebersihan Rumah
   { sku: "KB01", name: "Deterjen Bubuk 800 g", category: "Kebersihan Rumah", pack_size: 4, unit_cost_idr: 18000, mu: 2, role: "aman", cheapest: "SM", margin: 1.2 },
-  { sku: "KB02", name: "Sabun Cuci Piring 400 ml", category: "Kebersihan Rumah", pack_size: 6, unit_cost_idr: 8500, mu: 3, role: "waspada", cheapest: "AG", margin: 1.2 },
+  { sku: "KB02", name: "Sabun Cuci Piring 400 ml", category: "Kebersihan Rumah", pack_size: 6, unit_cost_idr: 8500, mu: 3, role: "aman", cheapest: "AG", margin: 1.2 },
   { sku: "KB03", name: "Pembersih Lantai 800 ml", category: "Kebersihan Rumah", pack_size: 4, unit_cost_idr: 14000, mu: 1.4, role: "aman", cheapest: "SM", margin: 1.2 },
   { sku: "KB04", name: "Pewangi Pakaian 800 ml", category: "Kebersihan Rumah", pack_size: 4, unit_cost_idr: 15000, mu: 1.2, role: "aman", cheapest: "GJ", margin: 1.2 },
+  { sku: "KB05", name: "Tisu Gulung 250 Lembar", category: "Kebersihan Rumah", pack_size: 10, unit_cost_idr: 5200, mu: 2.4, role: "aman", cheapest: "GJ", margin: 1.22 },
+  { sku: "KB06", name: "Pembersih Kaca 500 ml", category: "Kebersihan Rumah", pack_size: 6, unit_cost_idr: 11000, mu: 1.2, role: "aman", cheapest: "SM", margin: 1.2 },
   // Kebutuhan Bayi
   { sku: "BY01", name: "Popok Bayi M 20 pcs", category: "Kebutuhan Bayi", pack_size: 2, unit_cost_idr: 38000, mu: 1.4, role: "aman", cheapest: "SM", margin: 1.18 },
   { sku: "BY02", name: "Bubur Bayi Instan 120 g", category: "Kebutuhan Bayi", pack_size: 6, unit_cost_idr: 9500, mu: 1.8, role: "aman", cheapest: "AG", margin: 1.2 },
   { sku: "BY03", name: "Susu Formula 400 g", category: "Kebutuhan Bayi", pack_size: 2, unit_cost_idr: 68000, mu: 0.9, role: "aman", cheapest: "GJ", margin: 1.15 },
   { sku: "BY04", name: "Tisu Basah Bayi 50 Lembar", category: "Kebutuhan Bayi", pack_size: 6, unit_cost_idr: 9000, mu: 1.3, role: "aman", cheapest: "SM", margin: 1.2 },
+  { sku: "BY05", name: "Biskuit Bayi 120 g", category: "Kebutuhan Bayi", pack_size: 6, unit_cost_idr: 8500, mu: 1.5, role: "aman", cheapest: "AG", margin: 1.2 },
+  { sku: "BY06", name: "Sabun Bayi 200 ml", category: "Kebutuhan Bayi", pack_size: 6, unit_cost_idr: 10500, mu: 1.1, role: "aman", cheapest: "SM", margin: 1.2 },
+  // Makanan Ringan
+  { sku: "MR01", name: "Keripik Kentang 68 g", category: "Makanan Ringan", pack_size: 10, unit_cost_idr: 4500, mu: 6, role: "aman", cheapest: "AG", margin: 1.25 },
+  { sku: "MR02", name: "Biskuit Cokelat 120 g", category: "Makanan Ringan", pack_size: 10, unit_cost_idr: 3800, mu: 4, role: "waspada", cheapest: "SM", margin: 1.25 },
+  { sku: "MR03", name: "Kacang Atom 200 g", category: "Makanan Ringan", pack_size: 6, unit_cost_idr: 7500, mu: 2.2, role: "aman", cheapest: "GJ", margin: 1.22 },
+  { sku: "MR04", name: "Wafer Vanila 100 g", category: "Makanan Ringan", pack_size: 10, unit_cost_idr: 3200, mu: 4.5, role: "aman", cheapest: "AG", margin: 1.25 },
+  { sku: "MR05", name: "Keripik Singkong 150 g", category: "Makanan Ringan", pack_size: 8, unit_cost_idr: 5200, mu: 3, role: "aman", cheapest: "SM", margin: 1.25 },
+  { sku: "MR06", name: "Permen Mint 50 g", category: "Makanan Ringan", pack_size: 12, unit_cost_idr: 2500, mu: 4, role: "aman", cheapest: "GJ", margin: 1.3 },
+  // Kesehatan
+  { sku: "KS01", name: "Parasetamol 500 mg 10 Tablet", category: "Kesehatan", pack_size: 5, unit_cost_idr: 4500, mu: 2.2, role: "waspada", cheapest: "SM", margin: 1.3 },
+  { sku: "KS02", name: "Oralit Sachet 200 ml", category: "Kesehatan", pack_size: 10, unit_cost_idr: 1800, mu: 3.5, role: "aman", cheapest: "AG", margin: 1.3 },
+  { sku: "KS03", name: "Vitamin C 500 mg 10 Tablet", category: "Kesehatan", pack_size: 5, unit_cost_idr: 5500, mu: 1.6, role: "aman", cheapest: "GJ", margin: 1.28 },
+  { sku: "KS04", name: "Plester Luka 10 pcs", category: "Kesehatan", pack_size: 6, unit_cost_idr: 3500, mu: 1.4, role: "aman", cheapest: "SM", margin: 1.3 },
+  { sku: "KS05", name: "Minyak Kayu Putih 30 ml", category: "Kesehatan", pack_size: 6, unit_cost_idr: 12500, mu: 1.5, role: "aman", cheapest: "AG", margin: 1.25 },
+  { sku: "KS06", name: "Antiseptik Luka 30 ml", category: "Kesehatan", pack_size: 6, unit_cost_idr: 8000, mu: 1.2, role: "aman", cheapest: "GJ", margin: 1.25 },
 ];
 
-export const CATEGORIES = ["Minuman", "Mi & Makanan Instan", "Bumbu & Bahan Masak", "Perawatan Diri", "Kebersihan Rumah", "Kebutuhan Bayi"];
+export const CATEGORIES = [
+  "Minuman",
+  "Mi & Makanan Instan",
+  "Bumbu & Bahan Masak",
+  "Perawatan Diri",
+  "Kebersihan Rumah",
+  "Kebutuhan Bayi",
+  "Makanan Ringan",
+  "Kesehatan",
+];
 
 export type SeedProduct = {
   id: string;
@@ -168,7 +203,7 @@ export function buildCatalog(seed = SEED): Catalog {
   return { version: 1, suppliers: SUPPLIERS, offers };
 }
 
-/** Data seed lengkap: 24 SKU, 60 hari penjualan, katalog 3 supplier. */
+/** Data seed lengkap: 48 SKU (8 kategori × 6), 60 hari penjualan, katalog 3 supplier. */
 export function buildSeed(opts: { seed?: number; endDate: string }): SeedData {
   const seed = opts.seed ?? SEED;
   const endDate = opts.endDate;

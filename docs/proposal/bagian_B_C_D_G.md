@@ -29,7 +29,7 @@ POS dan *spreadsheet* bersifat pasif: mencatat dan menampilkan laporan, tetapi t
 
 ### B.5 Batasan Ruang Lingkup
 
-Pengembangan Tahap Preliminary dibatasi pada aplikasi web untuk satu pemilik toko per akun dengan 150–800 SKU, belum terhubung ke POS, WhatsApp, atau API distributor nyata. Seluruh data adalah data sintetis: 24 SKU (6 kategori × 4), 60 hari penjualan, dan 3 pemasok fiktif. Supplier Hub adalah *sandbox partner API* dengan kontrak HTTP nyata (API key `X-API-Key`, katalog, pemesanan idempoten) tetapi katalog sintetis. Email PO memakai Resend nyata bila `RESEND_API_KEY` diisi; tanpa kunci itu mode lokal menandai email sebagai simulasi. Tidak ada data pribadi nyata yang diproses.
+Pengembangan Tahap Preliminary dibatasi pada aplikasi web untuk satu pemilik toko per akun dengan 150–800 SKU, belum terhubung ke POS, WhatsApp, atau API distributor nyata. Seluruh data adalah data sintetis: 48 SKU (8 kategori x 6), 60 hari penjualan, dan 3 pemasok fiktif. Supplier Hub adalah *sandbox partner API* dengan kontrak HTTP nyata (API key `X-API-Key`, katalog, pemesanan idempoten) tetapi katalog sintetis. Email PO memakai Resend nyata bila `RESEND_API_KEY` diisi; tanpa kunci itu mode lokal menandai email sebagai simulasi. Tidak ada data pribadi nyata yang diproses.
 
 ---
 
@@ -122,7 +122,7 @@ flowchart TB
   DET["Mode deterministik<br/>AGENT_MODE=deterministic"]
 
   DB[("PostgreSQL<br/>Supabase + RLS (produksi)<br/>PGlite lokal tanpa DATABASE_URL")]
-  SH["Supplier Hub (FastAPI, Render)<br/>X-API-Key · katalog sintetis 24 SKU · 3 pemasok"]
+  SH["Supplier Hub (FastAPI, Render)<br/>X-API-Key · katalog sintetis 48 SKU · 3 pemasok"]
   MAIL["Resend<br/>email PO nyata"]
   DISC["Discord webhook<br/>(opsional)"]
 
@@ -149,7 +149,7 @@ flowchart TB
 - **Autentikasi dan sesi.** Produksi memakai Supabase Auth; mode lokal memakai tabel `local_users` dengan kata sandi *hash* scrypt. Sesi disimpan pada *cookie* HttpOnly bertanda HMAC-SHA256 dengan `AUTH_SECRET`.
 - **Basis data.** Di produksi, `pg` terhubung ke PostgreSQL Supabase dengan RLS [13]. Tanpa `DATABASE_URL`, pengembangan lokal memakai PGlite (Postgres WASM) sehingga kontrak SQL dan RLS dapat diuji tanpa server basis data.
 - **Agen.** *Agent Orchestrator* adalah implementasi sendiri atas *native function calling* Gemini 2.5 Flash [12] dengan cadangan Llama 3.3 70B di Groq (API kompatibel OpenAI). Mode `AGENT_MODE=deterministic` menjalankan tool tanpa LLM sebagai *degraded mode*. Layanan LLM, Supplier Hub, email, dan webhook hanya dipanggil dari server.
-- **Supplier Hub (`services/supplier-hub`).** Layanan FastAPI [15] terpisah di Render dengan katalog sintetis 24 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya). Endpoint: `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` yang idempoten; semua endpoint memerlukan header `X-API-Key`. Layanan ini adalah *sandbox partner API*: kontrak HTTP-nya nyata, katalognya sintetis, dan dapat ditukar dengan API distributor nyata tanpa mengubah loop agen.
+- **Supplier Hub (`services/supplier-hub`).** Layanan FastAPI [15] terpisah di Render dengan katalog sintetis 48 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya). Endpoint: `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` yang idempoten; semua endpoint memerlukan header `X-API-Key`. Layanan ini adalah *sandbox partner API*: kontrak HTTP-nya nyata, katalognya sintetis, dan dapat ditukar dengan API distributor nyata tanpa mengubah loop agen.
 - **Aksi keluar.** Resend mengirim email PO nyata bila `RESEND_API_KEY` diisi; Discord webhook bersifat opsional sebagai bukti aksi eksternal tambahan.
 
 **Skema basis data (10 tabel).** Seluruh tabel bisnis memakai RLS dengan pemilik = `auth.uid()` (`owner_id`, atau `id` pada `profiles`) [13]; tabel anak yang tidak memiliki `owner_id` dilindungi melalui join ke tabel induk; `audit_logs` hanya mengizinkan `SELECT` dan `INSERT` (tanpa `UPDATE`/`DELETE`) sehingga bersifat *append-only*.
@@ -309,7 +309,7 @@ Catatan: Tailwind CSS, shadcn/ui, Recharts, dan Lucide **tidak dipakai**. Antarm
 
 StokPilot menjawab masalah restock warung kelontong dengan tiga hal sekaligus: perhitungan persediaan yang deterministik, agen AI yang benar-benar memanggil alat dan mengeksekusi pesanan, serta kendali manusia yang ditegakkan di server. Satu instruksi tingkat tinggi diubah menjadi rencana kerja; delapan tool membaca data toko dan katalog Supplier Hub; draf PO berhenti di Approval Center; setelah persetujuan, pesanan dikirim, email PO terkirim, `on_order` diperbarui, audit log tercatat, dan laporan CSV/PDF tersedia. StokPilot memenuhi keempat kriteria tema: *beyond text generation*, *tool calling*, *reasoning and task decomposition*, dan *human-in-the-loop*.
 
-Keterbatasan karya ini dinyatakan terbuka. Supplier Hub adalah *sandbox partner API* dengan katalog sintetis; seluruh data (24 SKU, 60 hari penjualan, 3 pemasok) adalah data sintetis sehingga hasil evaluasi dan simulasi dampak hanya berlaku untuk data tersebut. StokPilot belum terhubung ke POS, WhatsApp, atau API distributor nyata, dan ketergantungan pada kuota layanan LLM gratis tetap memerlukan fallback serta pemantauan. `[MENUNGGU DATA MIKEL: hasil aktual 10 skenario eval dan backtest dampak 14 hari untuk klaim kuantitatif pada Bagian E, F, dan Lampiran]`
+Keterbatasan karya ini dinyatakan terbuka. Supplier Hub adalah *sandbox partner API* dengan katalog sintetis; seluruh data (48 SKU, 8 kategori, 60 hari penjualan, 3 pemasok) adalah data sintetis sehingga hasil evaluasi dan simulasi dampak hanya berlaku untuk data tersebut. StokPilot belum terhubung ke POS, WhatsApp, atau API distributor nyata, dan ketergantungan pada kuota layanan LLM gratis tetap memerlukan fallback serta pemantauan. `[MENUNGGU DATA MIKEL: hasil aktual 10 skenario eval dan backtest dampak 14 hari untuk klaim kuantitatif pada Bagian E, F, dan Lampiran]`
 
 Saran pengembangan: (1) pilot bersama 3–5 warung nyata dengan data teranonimkan untuk menguji asumsi ROP dan *lead time*; (2) integrasi POS dan API distributor nyata melalui kontrak yang sama dengan Supplier Hub; (3) kanal persetujuan WhatsApp; (4) prakiraan musiman dan multi-cabang; (5) peran berbasis akses untuk karyawan. Dengan batasan yang jujur dan jalur integrasi yang jelas, StokPilot dapat menjadi lapisan keputusan pengadaan yang praktis bagi UMKM ritel Indonesia.
 
@@ -335,7 +335,7 @@ Catatan pengemasan: angka di atas adalah perkiraan, bukan hasil ekspor PDF. Sete
 
 - [ ] `[MENUNGGU DATA MIKEL: hasil 10 skenario eval — task success x/10, pelanggaran guardrail, argumen tool valid, rata-rata langkah, latensi, token per run — untuk Bagian E/F, `docs/EVAL_RESULTS.md`, video, poster, dan Pitch Deck]`
 - [ ] `[MENUNGGU DATA MIKEL: hasil backtest dampak 14 hari data sintetis — hari stockout, nilai overstock akhir, utilisasi anggaran, waktu menyusun rencana — untuk Bagian F dan materi dampak]`
-- [ ] `[MENUNGGU KONFIRMASI MIKEL: angka seed final hasil implementasi awal sudah tersedia di docs/ANALYTICS.md — 6 Kritis/2 Waspada/16 Aman, 8 item kandidat, 3 PO, total Rp2.977.300 untuk anggaran Rp3.000.000 — Mikel meninjau/mengunci angka ini untuk contoh trace, tangkapan layar Lampiran, naskah video, dan live demo]`
+- [ ] `[MENUNGGU KONFIRMASI MIKEL: angka seed final hasil implementasi awal sudah tersedia di docs/ANALYTICS.md — 6 Kritis/2 Waspada/40 Aman, 8 item kandidat, 3 PO, total Rp2.985.300 untuk anggaran Rp3.000.000 — Mikel meninjau/mengunci angka ini untuk contoh trace, tangkapan layar Lampiran, naskah video, dan live demo]`
 - [ ] `[MENUNGGU DATA MIKEL: konfirmasi rumus dan parameter mesin analitik (μ dan σ 28 hari, z = 1,645, horizon 7 hari, aturan pembulatan pack_size/MOQ) terhadap docs/ANALYTICS.md dan kode final]`
 - [ ] `[MENUNGGU DATA MIKEL: verifikasi 10 skenario eval S1–S10 beserta tabel hasil untuk Lampiran, termasuk status S3 (semua stok aman) dan S7 (dispatch tanpa persetujuan ditolak)]`
 - [x] Versi FastAPI (0.170.1), Uvicorn (0.58.0), dan Pydantic (2.14.4) terpasang di `.venv` layanan `services/supplier-hub`; `requirements.txt` memakai rentang kompatibel (`fastapi>=0.115,<1.0`, `uvicorn[standard]>=0.30,<1.0`, `pydantic>=2.7,<3.0`).

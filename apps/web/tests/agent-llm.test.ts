@@ -256,10 +256,10 @@ describe("validasi rencana LLM", () => {
 });
 
 describe("katalog tertanam sama dengan file supplier-hub", () => {
-  it("fresh catalog memuat 3 supplier dan 72 penawaran", () => {
+  it("fresh catalog memuat 3 supplier dan 144 penawaran", () => {
     const catalog = freshCatalog();
     expect(catalog.suppliers).toHaveLength(3);
-    expect(catalog.offers).toHaveLength(72);
+    expect(catalog.offers).toHaveLength(144);
     expect(new Set(catalog.offers.map((o: any) => o.supplier_id)).size).toBe(3);
   });
 });

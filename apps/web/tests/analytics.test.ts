@@ -39,13 +39,13 @@ describe("status inventori & rencana restock (seed final)", () => {
   const data = seedData();
   const offers = offersMap(data);
 
-  it("baseline: 6 Kritis, 2 Waspada, 16 Aman", () => {
+  it("baseline: 6 Kritis, 2 Waspada, 40 Aman", () => {
     const rows = computeInventoryStatus(data.products, data.sales, END, { days: 28 });
     const counts = rows.reduce((acc: Record<string, number>, r) => {
       acc[r.priority] = (acc[r.priority] ?? 0) + 1;
       return acc;
     }, {});
-    expect(counts).toEqual({ Kritis: 6, Waspada: 2, Aman: 16 });
+    expect(counts).toEqual({ Kritis: 6, Waspada: 2, Aman: 40 });
     const br05 = rows.find((r) => r.sku === "BR05")!;
     expect(br05.priority).toBe("Kritis");
     expect(br05.position).toBeLessThanOrEqual(br05.rop);
@@ -64,6 +64,7 @@ describe("status inventori & rencana restock (seed final)", () => {
       horizonDays: 7,
     });
     expect(plan.items.length).toBe(8);
+    expect(plan.total_estimated_idr).toBe(2_985_300);
     expect(plan.total_estimated_idr).toBeLessThanOrEqual(3_000_000);
     expect(plan.total_estimated_idr).toBeGreaterThan(2_500_000);
     for (const item of plan.items) {
@@ -78,10 +79,12 @@ describe("status inventori & rencana restock (seed final)", () => {
     expect(priorities.lastIndexOf("Kritis")).toBeLessThan(priorities.indexOf("Waspada"));
     expect(plan.candidate_count).toBe(8);
     expect(plan.skipped).toHaveLength(0);
-    // Waspada KB02 melebihi sisa anggaran → qty dikurangi otomatis
-    const kb02 = plan.items.find((i) => i.sku === "KB02")!;
-    expect(kb02.qty).toBe(18);
-    expect(kb02.rationale).toContain("Qty dikurangi");
+    // Waspada MR02 melebihi sisa anggaran → qty dikurangi otomatis (target 20 → 10 pcs)
+    const mr02 = plan.items.find((i) => i.sku === "MR02")!;
+    expect(mr02.qty).toBe(10);
+    expect(mr02.rationale).toContain("Qty dikurangi");
+    const ks01 = plan.items.find((i) => i.sku === "KS01")!;
+    expect(ks01.qty).toBe(20);
   });
 
   it("optimasi anggaran melewati item yang tidak terjangkau dan mencatat alasannya", () => {
@@ -93,10 +96,10 @@ describe("status inventori & rencana restock (seed final)", () => {
       asOf: END,
       horizonDays: 7,
     });
-    expect(plan.total_estimated_idr).toBeLessThanOrEqual(100_000);
-    expect(plan.items.find((i) => i.sku === "BR05")!.qty).toBe(1);
-    expect(plan.items.find((i) => i.sku === "GP01")!.qty).toBe(1);
-    expect(plan.skipped.some((s) => s.sku === "MI01" && /anggaran/i.test(s.reason))).toBe(true);
+    expect(plan.total_estimated_idr).toBe(90_000);
+    expect(plan.items.find((i) => i.sku === "MI01")!.qty).toBe(30);
+    expect(plan.items.some((i) => i.sku === "BR05")).toBe(false);
+    expect(plan.skipped.some((s) => s.sku === "BR05" && /anggaran/i.test(s.reason))).toBe(true);
   });
 
   it("S2: anggaran Rp300.000 → hanya SKU paling kritis, total ≤ anggaran", () => {
@@ -125,7 +128,7 @@ describe("status inventori & rencana restock (seed final)", () => {
     });
     expect(plan.items).toHaveLength(0);
     expect(plan.skipped).toHaveLength(0);
-    expect(plan.counts.Aman).toBe(24);
+    expect(plan.counts.Aman).toBe(48);
   });
 
   it("S8: SKU tanpa penawaran dilewati dengan catatan, tidak crash", () => {

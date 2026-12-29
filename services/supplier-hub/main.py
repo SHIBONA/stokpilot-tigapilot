@@ -1,7 +1,7 @@
 """
 StokPilot — Supplier Hub (sandbox partner API).
 
-Layanan FastAPI terpisah untuk katalog supplier sintetis (24 SKU, 3 supplier).
+Layanan FastAPI terpisah untuk katalog supplier sintetis (48 SKU, 8 kategori, 3 supplier).
 Kontrak:
   GET  /health                 -> {"status": "ok"}
   GET  /v1/offers[?sku=BR05]   -> {"count": n, "offers": [...]}            (header X-API-Key)
