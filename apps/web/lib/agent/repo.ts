@@ -98,7 +98,7 @@ export async function loadProducts(
   ownerId: string,
 ): Promise<(ProductInput & { id: string })[]> {
   const result = await q.query(
-    `select id, sku, name, category, pack_size, on_hand, on_order, unit_cost_idr, lead_time_days, active
+    `select id, sku, name, category, pack_size, on_hand, on_order, unit_cost_idr, lead_time_days, active, daily_sales_estimate
      from products where owner_id = $1 order by sku`,
     [ownerId],
   );
@@ -113,6 +113,10 @@ export async function loadProducts(
     unit_cost_idr: Number(r.unit_cost_idr),
     lead_time_days: Number(r.lead_time_days),
     active: Boolean(r.active),
+    daily_sales_estimate:
+      r.daily_sales_estimate === null || r.daily_sales_estimate === undefined
+        ? null
+        : Number(r.daily_sales_estimate),
   }));
 }
 

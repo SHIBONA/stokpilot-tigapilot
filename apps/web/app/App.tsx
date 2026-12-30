@@ -5,6 +5,7 @@ import { Preview, assets } from "./Preview";
 import { Workflow } from "./Workflow";
 import { ThemeToggle } from "./ThemeToggle";
 import { Suppliers } from "./Suppliers";
+import { Inventory } from "./Inventory";
 
 type Nav = (url: string) => void;
 type Summary = {
@@ -146,6 +147,7 @@ export function App({
           {ready && (
             <>
               <button onClick={() => go("/dashboard")}>Dasbor</button>
+              <button onClick={() => go("/inventory")}>Inventori</button>
               <button onClick={() => go("/suppliers")}>Pemasok</button>
               <button onClick={() => go("/history")}>Riwayat</button>
               <button
@@ -224,6 +226,8 @@ export function App({
           <Workflow id={path.split("/")[2]} go={go} />
         ) : path === "/suppliers" ? (
           <Suppliers />
+        ) : path === "/inventory" ? (
+          <Inventory />
         ) : path !== "/dashboard" ? (
           <button onClick={() => go("/dashboard")}>Kembali ke dasbor</button>
         ) : !data ? (

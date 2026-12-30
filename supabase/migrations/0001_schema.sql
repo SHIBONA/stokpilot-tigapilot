@@ -24,6 +24,8 @@ create table if not exists products (
   created_at timestamptz not null default now(),
   unique (owner_id, sku)
 );
+-- Estimasi penjualan harian (opsional) untuk toko baru yang belum punya riwayat penjualan.
+alter table products add column if not exists daily_sales_estimate numeric(10,2);
 
 create table if not exists sales (
   id bigserial primary key,

@@ -9,6 +9,8 @@ export type ProductInput = {
   unit_cost_idr: number;
   lead_time_days: number;
   active: boolean;
+  /** Estimasi penjualan harian (opsional) bila toko belum punya riwayat penjualan. */
+  daily_sales_estimate?: number | null;
 };
 
 export type SaleInput = {

@@ -90,7 +90,13 @@ export function computeInventoryStatus(
   for (const product of products) {
     if (!product.active) continue;
     if (categoryFilter && product.category.toLowerCase() !== categoryFilter.toLowerCase()) continue;
-    const { mu, sigma } = dailyDemandStats(series.get(product.sku) ?? []);
+    const stats = dailyDemandStats(series.get(product.sku) ?? []);
+    // Fallback toko baru: bila belum ada penjualan sama sekali di jendela, pakai estimasi
+    // penjualan harian manual (μ = estimasi, σ = 0) agar ROP tetap bisa dihitung.
+    const estimate = Number(product.daily_sales_estimate ?? 0);
+    const useEstimate = stats.total <= 0 && Number.isFinite(estimate) && estimate > 0;
+    const mu = useEstimate ? estimate : stats.mu;
+    const sigma = useEstimate ? 0 : stats.sigma;
     const lead = leadTimeFor(product);
     const ss = safetyStock(sigma, lead);
     const rop = reorderPoint(mu, lead, ss);

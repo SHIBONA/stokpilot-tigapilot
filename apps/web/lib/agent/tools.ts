@@ -154,7 +154,12 @@ async function getSalesHistory(args: { sku?: string; days?: number }, ctx: ToolC
   }
   const items = scope.map((p) => {
     const arr = series.get(p.sku)!;
-    const { mu, sigma, total } = dailyDemandStats(arr);
+    const stats = dailyDemandStats(arr);
+    const estimate = Number(p.daily_sales_estimate ?? 0);
+    const useEstimate = stats.total <= 0 && Number.isFinite(estimate) && estimate > 0;
+    const mu = useEstimate ? estimate : stats.mu;
+    const sigma = useEstimate ? 0 : stats.sigma;
+    const total = useEstimate ? round(estimate * days, 2) : stats.total;
     const last7 = arr.slice(-7).reduce((a, b) => a + b, 0);
     const prev7 = days >= 14 ? arr.slice(-14, -7).reduce((a, b) => a + b, 0) : null;
     const trend = prev7 !== null ? (prev7 > 0 ? round(((last7 - prev7) / prev7) * 100, 1) : null) : null;
@@ -167,6 +172,7 @@ async function getSalesHistory(args: { sku?: string; days?: number }, ctx: ToolC
       peak_daily: Math.max(...arr),
       days_with_sales: arr.filter((q) => q > 0).length,
       trend_last7_pct: trend,
+      ...(useEstimate ? { demand_source: "estimasi_harian" } : {}),
     };
   });
   return { ok: true, result: { days, as_of: asOf, items } };
