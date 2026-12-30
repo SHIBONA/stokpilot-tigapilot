@@ -23,7 +23,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 CATALOG_PATH = Path(os.environ.get("SUPPLIER_HUB_CATALOG", Path(__file__).with_name("catalog.json")))
-API_KEY = os.environ.get("SUPPLIER_HUB_API_KEY", "stokpilot-dev-key")
+API_KEY = os.environ.get("SUPPLIER_HUB_API_KEY", "")
+if not API_KEY or len(API_KEY) < 16:
+    raise RuntimeError("SUPPLIER_HUB_API_KEY wajib diisi (min 16 karakter); tidak ada default publik")
 
 app = FastAPI(title="StokPilot Supplier Hub", version="1.0.0", docs_url="/docs")
 

@@ -1,14 +1,14 @@
 """Uji kontrak Supplier Hub memakai FastAPI TestClient."""
 import os
 
-os.environ.setdefault("SUPPLIER_HUB_API_KEY", "kunci-uji")
+os.environ.setdefault("SUPPLIER_HUB_API_KEY", "kunci-uji-1234567890")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
 import main  # noqa: E402
 
 client = TestClient(main.app)
-HEADERS = {"X-API-Key": "kunci-uji"}
+HEADERS = {"X-API-Key": "kunci-uji-1234567890"}
 
 
 def first_offer():

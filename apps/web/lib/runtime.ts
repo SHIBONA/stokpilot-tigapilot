@@ -1,6 +1,7 @@
 import type { Db } from "./db";
 import { getDb } from "./db";
 import { defaultSupplierClient } from "./agent/suppliers";
+import { MergedSupplierClient } from "./agent/manual-suppliers";
 import { defaultMailer } from "./agent/email";
 import { todayJakarta } from "./agent/repo";
 import type { AgentContext } from "./agent/state";
@@ -46,7 +47,8 @@ export function buildAgentContext(db: Db, ownerId: string): AgentContext {
   return {
     db,
     ownerId,
-    suppliers: defaultSupplierClient(),
+    // Katalog bawaan Supplier Hub + pemasok yang ditambah manual oleh pemilik toko.
+    suppliers: new MergedSupplierClient(db, ownerId, defaultSupplierClient()),
     mailer: defaultMailer(),
   };
 }

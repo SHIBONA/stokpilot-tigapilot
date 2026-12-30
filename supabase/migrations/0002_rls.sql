@@ -11,6 +11,8 @@ alter table purchase_orders enable row level security;
 alter table purchase_order_items enable row level security;
 alter table po_dispatches enable row level security;
 alter table audit_logs enable row level security;
+alter table suppliers enable row level security;
+alter table supplier_offers enable row level security;
 
 -- profiles: id = auth.uid()
 drop policy if exists profiles_self on profiles;
@@ -59,3 +61,12 @@ drop policy if exists po_dispatches_owner on po_dispatches;
 create policy po_dispatches_owner on po_dispatches
   for all using (exists (select 1 from purchase_orders po where po.id = po_dispatches.po_id and po.owner_id = auth.uid()))
   with check (exists (select 1 from purchase_orders po where po.id = po_dispatches.po_id and po.owner_id = auth.uid()));
+
+-- suppliers & supplier_offers: pemilik data langsung
+drop policy if exists suppliers_owner on suppliers;
+create policy suppliers_owner on suppliers
+  for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+drop policy if exists supplier_offers_owner on supplier_offers;
+create policy supplier_offers_owner on supplier_offers
+  for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());

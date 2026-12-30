@@ -7,7 +7,7 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 - Live app: `[ISI: URL Vercel]` · `/preview` publik (target QR poster)
 - Video demonstrasi: `[ISI: URL YouTube Unlisted/Drive]` · Repositori: `[ISI: URL GitHub publik]`
 
-> Semua data adalah **data sintetis** (48 SKU, 8 kategori, 60 hari penjualan, 3 pemasok). Supplier Hub adalah *sandbox partner API* dengan kontrak nyata (HTTP + API key) dan katalog sintetis.
+> Semua data adalah **data sintetis** (48 SKU, 8 kategori, 60 hari penjualan, 3 pemasok contoh). Supplier Hub adalah *sandbox partner API* dengan kontrak nyata (HTTP + API key) dan katalog sintetis. Pemasok langganan sendiri bisa ditambah manual di halaman **Pemasok** (mode live).
 
 ---
 

@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { demo, load, save, money, api, Run } from "./model";
-import { Preview } from "./Preview";
+import { Preview, assets } from "./Preview";
 import { Workflow } from "./Workflow";
+import { ThemeToggle } from "./ThemeToggle";
+import { Suppliers } from "./Suppliers";
 
 type Nav = (url: string) => void;
 type Summary = {
@@ -41,7 +43,7 @@ export function App({
     [busy, setBusy] = useState(false),
     lock = useRef(false);
   const [text, setText] = useState(
-    "Siapkan restock minggu ini. Dahulukan barang yang hampir habis.",
+    "Cek stok beras, minyak goreng, dan gula pasir untuk 7 hari ke depan. Dahulukan yang hampir habis.",
   );
   const [budget, setBudget] = useState("3000000"),
     [data, setData] = useState<Summary>();
@@ -104,29 +106,47 @@ export function App({
   const last = data?.runs[0];
   return (
     <>
-      <header>
+      <header className={preview ? "public" : ""}>
         <nav>
           <button className="brand" onClick={() => go("/preview")}>
-            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-              {[0, 72, 144, 216, 288].map((a) => (
-                <ellipse
-                  key={a}
-                  cx="16"
-                  cy="8"
-                  rx="5.4"
-                  ry="7.7"
-                  fill="currentColor"
-                  transform={"rotate(" + a + " 16 16)"}
-                />
-              ))}
-              <circle cx="16" cy="16" r="4" fill="#b9774a" />
-            </svg>
+            <img src={assets + "Logo.svg"} width="32" height="32" alt="" />
             StokPilot
           </button>
           {demo && <small className="tag">Simulasi</small>}
+          <ThemeToggle />
+          {preview && (
+            <>
+              <button onClick={() => window.scrollTo(0, 0)}>Beranda</button>
+              <button
+                onClick={() =>
+                  document.getElementById("alur")?.scrollIntoView()
+                }
+              >
+                Alur kerja
+              </button>
+              <button
+                onClick={() => document.getElementById("tur")?.scrollIntoView()}
+              >
+                Galeri
+              </button>
+              <button
+                onClick={() =>
+                  document
+                    .querySelector("video")
+                    ?.scrollIntoView({ block: "center" })
+                }
+              >
+                Video
+              </button>
+              <button className="primary" onClick={() => go("/login")}>
+                Masuk
+              </button>
+            </>
+          )}
           {ready && (
             <>
               <button onClick={() => go("/dashboard")}>Dasbor</button>
+              <button onClick={() => go("/suppliers")}>Pemasok</button>
               <button onClick={() => go("/history")}>Riwayat</button>
               <button
                 disabled={busy}
@@ -202,6 +222,8 @@ export function App({
           <p>Memuat…</p>
         ) : path === "/history" || path.startsWith("/runs/") ? (
           <Workflow id={path.split("/")[2]} go={go} />
+        ) : path === "/suppliers" ? (
+          <Suppliers />
         ) : path !== "/dashboard" ? (
           <button onClick={() => go("/dashboard")}>Kembali ke dasbor</button>
         ) : !data ? (
@@ -237,6 +259,23 @@ export function App({
                 </section>
               ))}
             </div>
+            {demo && (
+              <div className="stock-list" aria-label="Stok sembako">
+                
+                <div>
+                  <b>Beras 5 kg</b>
+                  <small>Cukup untuk 2 hari</small>
+                </div>
+                <div>
+                  <b>Minyak goreng 2 L</b>
+                  <small>Penjualan naik 18% pekan ini</small>
+                </div>
+                <div>
+                  <b>Gula pasir 1 kg</b>
+                  <small>Di bawah batas pemesanan</small>
+                </div>
+              </div>
+            )}
             <form
               className="composer"
               onSubmit={(e) => {

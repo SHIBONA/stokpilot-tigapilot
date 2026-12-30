@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { handleSupplierHub, resetSupplierHubState } from "../lib/supplier-hub/handler";
 import { freshCatalog } from "./helpers";
 
-const KEY = "stokpilot-dev-key";
+const KEY = "kunci-uji-1234567890";
 const BASE = "https://stokpilot-tigapilot.netlify.app";
+
+beforeEach(() => {
+  process.env.SUPPLIER_HUB_API_KEY = KEY;
+});
 
 function req(path: string, init: { method?: string; headers?: Record<string, string>; body?: unknown } = {}) {
   return new Request(`${BASE}/supplier-hub${path}`, {

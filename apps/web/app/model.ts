@@ -22,15 +22,15 @@ export function save(run: Run) {
     JSON.stringify([run, ...load().filter((r) => r.id !== run.id)]),
   );
 }
-export async function api(path: string, body?: unknown): Promise<any> {
+export async function api(path: string, body?: unknown, method?: string): Promise<any> {
   const response = await fetch(path, {
     cache: "no-store",
-    ...(body === undefined
+    ...(body === undefined && !method
       ? {}
       : {
-          method: "POST",
+          method: method || "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: JSON.stringify(body ?? {}),
         }),
   });
   if (!response.ok) {

@@ -294,10 +294,17 @@ export async function seedDatabase(
 
   await db.tx(async (q) => {
     if (opts.reset) {
-      await q.query(
-        "truncate table audit_logs, po_dispatches, purchase_order_items, purchase_orders, agent_steps, agent_runs, sales, products, profiles restart identity cascade",
-      );
-      if (!supabaseAuthConfigured()) await q.query("truncate table local_users");
+      // audit_logs tidak boleh ikut terhapus (audit AAI010-1): lepaskan referensi run lalu
+      // hapus data anak→induk tanpa TRUNCATE ... CASCADE yang ikut mengosongkan audit.
+      await q.query("update audit_logs set run_id = null where run_id is not null");
+      await q.query("delete from po_dispatches");
+      await q.query("delete from purchase_order_items");
+      await q.query("delete from purchase_orders");
+      await q.query("delete from agent_steps");
+      await q.query("delete from agent_runs");
+      await q.query("delete from sales");
+      await q.query("delete from products");
+      if (!supabaseAuthConfigured()) await q.query("delete from local_users");
     }
     await q.query(
       `insert into profiles (id, name, store_name, email) values ($1,$2,$3,$4)

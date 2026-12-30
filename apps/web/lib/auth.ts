@@ -7,28 +7,35 @@ export type SessionUser = {
   name: string;
   storeName: string;
   email: string | null;
+  /** True bila sesi dibuat lewat pintu demo tanpa kredensial (audit AAI012-1). */
+  isDemo: boolean;
 };
 
+/**
+ * Secret HMAC sesi. Tidak ada fallback hardcoded: bila kosong/lemah, sesi ditolak
+ * (fail-closed) alih-alih memakai string yang dikenal publik (audit AAI001-2).
+ */
 export function authSecret(): string {
   const secret = process.env.AUTH_SECRET;
-  if (secret) return secret;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("AUTH_SECRET wajib diisi di produksi");
+  if (!secret || secret.length < 32 || secret === "stokpilot-dev-secret-ganti-di-produksi") {
+    throw new Error("AUTH_SECRET wajib diisi (min 32 karakter, acak) dan tidak boleh nilai default dev");
   }
-  return "stokpilot-dev-secret-ganti-di-produksi";
+  return secret;
 }
 
 function b64url(input: string | Buffer): string {
   return Buffer.from(input).toString("base64url");
 }
 
-export function signSession(uid: string, nowMs = Date.now()): string {
-  const payload = b64url(JSON.stringify({ uid, exp: Math.floor(nowMs / 1000) + SESSION_TTL_SECONDS }));
+export function signSession(uid: string, nowMs = Date.now(), demo = false): string {
+  const payload = b64url(
+    JSON.stringify({ uid, exp: Math.floor(nowMs / 1000) + SESSION_TTL_SECONDS, ...(demo ? { demo: true } : {}) }),
+  );
   const signature = crypto.createHmac("sha256", authSecret()).update(payload).digest("base64url");
   return `${payload}.${signature}`;
 }
 
-export function verifySessionToken(token: string | undefined | null, nowMs = Date.now()): string | null {
+export function verifySessionToken(token: string | undefined | null, nowMs = Date.now()): { uid: string; demo: boolean } | null {
   if (!token) return null;
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return null;
@@ -40,7 +47,7 @@ export function verifySessionToken(token: string | undefined | null, nowMs = Dat
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     if (typeof data.uid !== "string" || typeof data.exp !== "number") return null;
     if (data.exp * 1000 < nowMs) return null;
-    return data.uid;
+    return { uid: data.uid, demo: data.demo === true };
   } catch {
     return null;
   }
@@ -71,9 +78,9 @@ export function readCookie(request: Request, name: string): string | undefined {
   return undefined;
 }
 
-export function sessionCookieHeader(uid: string, maxAge = SESSION_TTL_SECONDS): string {
+export function sessionCookieHeader(uid: string, maxAge = SESSION_TTL_SECONDS, demo = false): string {
   const parts = [
-    `${SESSION_COOKIE}=${encodeURIComponent(signSession(uid))}`,
+    `${SESSION_COOKIE}=${encodeURIComponent(signSession(uid, Date.now(), demo))}`,
     "Path=/",
     "HttpOnly",
     "SameSite=Lax",
@@ -124,11 +131,12 @@ export async function getProfile(db: Db, uid: string): Promise<SessionUser | nul
   );
   const row = result.rows[0];
   if (!row) return null;
-  return { id: row.id, name: row.name, storeName: row.store_name, email: row.email };
+  return { id: row.id, name: row.name, storeName: row.store_name, email: row.email, isDemo: false };
 }
 
 export async function requireUser(db: Db, request: Request): Promise<SessionUser | null> {
-  const uid = verifySessionToken(readCookie(request, SESSION_COOKIE));
-  if (!uid) return null;
-  return getProfile(db, uid);
+  const token = verifySessionToken(readCookie(request, SESSION_COOKIE));
+  if (!token) return null;
+  const profile = await getProfile(db, token.uid);
+  return profile ? { ...profile, isDemo: token.demo } : null;
 }

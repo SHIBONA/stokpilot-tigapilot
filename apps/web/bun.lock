@@ -6,8 +6,11 @@
       "name": "stokpilot-web",
       "dependencies": {
         "@electric-sql/pglite": "^0.6.4",
+        "@fontsource-variable/bricolage-grotesque": "^6.0.2",
         "@fontsource-variable/public-sans": "^6.0.1",
         "@fontsource-variable/source-serif-4": "^6.0.2",
+        "@fontsource/ibm-plex-mono": "^6.0.1",
+        "@fontsource/libre-barcode-39": "^6.0.1",
         "@google/genai": "^3.12.0",
         "next": "^15.5.31",
         "pdf-lib": "^1.17.1",
@@ -84,9 +87,15 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
+    "@fontsource-variable/bricolage-grotesque": ["@fontsource-variable/bricolage-grotesque@6.0.2", "", {}, "sha512-anH/jB2zlIkEzkBE07wU9T3EwfdQudh3GYjXM2DByU2auQXc/zYytE9rl4rl8hiA/tp060EgmiDY1SodbKJQDg=="],
+
     "@fontsource-variable/public-sans": ["@fontsource-variable/public-sans@6.0.1", "", {}, "sha512-6A2JiIdb8PaBqPjeM024fi8WpLzuFtsXfydsGz3uUqZe59GdS+i1AWE3pBrCPwB7v6IvvY8d7vaAA35u47VvcQ=="],
 
     "@fontsource-variable/source-serif-4": ["@fontsource-variable/source-serif-4@6.0.2", "", {}, "sha512-5sg7AUyv+h+nOM1vFmr1v/lq0Ud/8oAImPRlL1qVR3TclKjmrzzVEszwJE5h8dxaBdupsZ21+2ZoQLvtdOvbnA=="],
+
+    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@6.0.1", "", {}, "sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w=="],
+
+    "@fontsource/libre-barcode-39": ["@fontsource/libre-barcode-39@6.0.1", "", {}, "sha512-dSbHeOpD4rU8igtSVh/iQaQoWFS85EVY5OUL0j2BGdGifjL7dagILbd9Nndpc3NObH0myfpvll7MX+9Mp3qA3w=="],
 
     "@google/genai": ["@google/genai@3.12.0", "", { "dependencies": { "google-auth-library": "^10.3.0", "p-retry": "^4.6.2", "protobufjs": "^7.6.5", "ws": "^8.21.0" }, "peerDependencies": { "@modelcontextprotocol/sdk": "^1.25.2" }, "optionalPeers": ["@modelcontextprotocol/sdk"] }, "sha512-q3R6b2ROsL2NBT+JJkYwGdLPgrdozU9JX7qZXBfjwKWX6M6+zLI7P37etxrbR9EIHOo9UR0+kVyrIrPUq/virg=="],
 

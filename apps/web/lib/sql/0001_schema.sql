@@ -126,10 +126,52 @@ create table if not exists audit_logs (
 create index if not exists audit_logs_run_idx on audit_logs (run_id, created_at);
 create index if not exists audit_logs_owner_idx on audit_logs (owner_id, created_at desc);
 
+-- Pemasok tambahan milik pemilik toko (ditambah manual lewat halaman Pemasok).
+-- Katalog bawaan (Supplier Hub) tetap dipakai; baris di sini digabung ke katalog agen.
+create table if not exists suppliers (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references profiles(id) on delete cascade,
+  code text not null,
+  name text not null,
+  phone text,
+  city text,
+  notes text,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique (owner_id, code)
+);
+
+create table if not exists supplier_offers (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references profiles(id) on delete cascade,
+  supplier_id uuid not null references suppliers(id) on delete cascade,
+  sku text not null,
+  unit_price_idr integer not null check (unit_price_idr > 0),
+  moq integer not null default 1 check (moq > 0),
+  lead_time_days integer not null default 2 check (lead_time_days between 1 and 14),
+  stock_available integer not null default 0 check (stock_available >= 0),
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique (owner_id, supplier_id, sku)
+);
+create index if not exists supplier_offers_owner_idx on supplier_offers (owner_id);
+create index if not exists supplier_offers_supplier_idx on supplier_offers (supplier_id);
+
 -- audit_logs append-only: tolak UPDATE/DELETE bahkan dari service role.
+-- Pengecualian sempit: UPDATE yang hanya melepas run_id (FK) agar run boleh dihapus
+-- saat reset seed; isi audit (actor/action/entity/detail/created_at) tidak boleh berubah.
 create or replace function forbid_audit_mutation() returns trigger
 language plpgsql as $$
 begin
+  if tg_op = 'UPDATE'
+     and old.run_id is not null
+     and new.run_id is null
+     and (old.owner_id, old.actor, old.action, old.entity, old.entity_id, old.detail, old.created_at)
+         is not distinct from
+         (new.owner_id, new.actor, new.action, new.entity, new.entity_id, new.detail, new.created_at)
+  then
+    return new;
+  end if;
   raise exception 'audit_logs bersifat append-only';
 end;
 $$;

@@ -363,7 +363,7 @@ function Screen({ id, go }: Props) {
           <section className="panel" key={r.id}>
             <div className="row">
               <small>{stamp(r.created_at)}</small>
-              <span className="tag">{labels[r.status]}</span>
+              <span className={"tag " + r.status}>{labels[r.status]}</span>
             </div>
             <h3>{r.instruction}</h3>
             {(r.orders ?? []).map((o: Order) => (
@@ -507,17 +507,14 @@ function Screen({ id, go }: Props) {
       <div className="row">
         <h1>
           {waiting
-            ? "Approval Center"
+            ? "Pusat persetujuan"
             : done
               ? "Hasil pesanan"
               : "Rencana Kerja"}
         </h1>
         <span
           role="status"
-          className="tag"
-          style={
-            waiting ? { color: "#7a4000", background: "#fff0cf" } : undefined
-          }
+          className={"tag " + run.status}
         >
           {labels[run.status]}
         </span>
@@ -557,7 +554,6 @@ function Screen({ id, go }: Props) {
             </div>
             <progress
               aria-label="Anggaran terpakai"
-              style={{ width: "100%", accentColor: "#5560d8" }}
               value={total}
               max={run.budget_idr}
             />
@@ -633,7 +629,7 @@ function Screen({ id, go }: Props) {
               <section className="panel" key={order.id}>
                 <div className="row">
                   <small className="eyebrow">{order.id}</small>
-                  <span className="tag">{order.status}</span>
+                  <span className={"tag " + order.status}>{order.status}</span>
                 </div>
                 <h3>
                   {draft ? "Pemasok awal · " : ""}
@@ -654,13 +650,7 @@ function Screen({ id, go }: Props) {
                   const i = index++,
                     line = lines[i];
                   return (
-                    <article
-                      key={line.sku}
-                      style={{
-                        borderTop: "1px solid #e9e5db",
-                        padding: "10px 0",
-                      }}
-                    >
+                    <article key={line.sku}>
                       <div className="row">
                         <strong>{line.name}</strong>
                         <strong>{money(price(line))}</strong>

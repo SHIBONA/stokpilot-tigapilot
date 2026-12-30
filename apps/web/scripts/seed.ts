@@ -115,7 +115,8 @@ async function main() {
     ownerId,
     email: creds.email,
     password: creds.password,
-    reset: reset || true,
+    // Hanya truncate bila --reset diberikan eksplisit (audit AAI010-1).
+    reset: reset === true,
     endDate,
     data,
   });

@@ -712,12 +712,19 @@ async function handleActLlm(ctx: AgentContext, run: RunRow, iterations: number, 
         [run.id],
       );
       if (active.rows.length === 0) {
+        // audit AAI014-2: COMPLETED hanya boleh bila server sudah menghitung 0 kandidat
+        // (compute_restock_plan ada di observasi dan items kosong). Ringkasan selalu dari
+        // data deterministik, bukan teks bebas LLM (`state.plan_text`).
         const planObs = getObservation(state, "compute_restock_plan");
-        const text = state.plan_text || noOrderSummary(planObs?.result);
-        nextStatus = "COMPLETED";
-        summary = text;
-        finished = true;
-        audits.push({ actor: "AGENT", action: text, entity: "agent_run", entityId: run.id, detail: { report: res.result } });
+        const planResult: any = planObs?.result;
+        const zeroCandidates = Array.isArray(planResult?.items) && planResult.items.length === 0;
+        if (zeroCandidates) {
+          const text = noOrderSummary(planResult);
+          nextStatus = "COMPLETED";
+          summary = text;
+          finished = true;
+          audits.push({ actor: "AGENT", action: text, entity: "agent_run", entityId: run.id, detail: { report: res.result } });
+        }
         break;
       }
     }

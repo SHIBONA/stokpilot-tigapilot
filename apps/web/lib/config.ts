@@ -63,6 +63,27 @@ export function demoCredentials() {
   };
 }
 
+/**
+ * Login demo tanpa kredensial (`{"demo":true}`) hanya boleh aktif bila
+ * `ALLOW_DEMO_LOGIN=1` di produksi; di luar produksi tetap aktif untuk pengembangan.
+ * Set `ALLOW_DEMO_LOGIN=0` untuk menutup pintu demo di deployment (audit AAI001-1/012-1).
+ */
+export function allowDemoLogin(): boolean {
+  const flag = (process.env.ALLOW_DEMO_LOGIN || "").toLowerCase();
+  if (flag === "1" || flag === "true") return true;
+  if (flag === "0" || flag === "false") return false;
+  return process.env.NODE_ENV !== "production";
+}
+
+/**
+ * Persetujuan PO dari sesi demo (checker) ditolak kecuali `ALLOW_DEMO_APPROVE=1`.
+ * Default: sesi demo hanya boleh melihat draf (audit AAI012-1).
+ */
+export function allowDemoApprove(): boolean {
+  const flag = (process.env.ALLOW_DEMO_APPROVE || "").toLowerCase();
+  return flag === "1" || flag === "true";
+}
+
 export function supabaseAuthConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }

@@ -181,5 +181,14 @@ export class EmbeddedSupplierClient implements SupplierClient {
 
 export function defaultSupplierClient(): SupplierClient {
   const cfg = supplierHubConfig();
-  return cfg.url ? new HttpSupplierClient(cfg.url, cfg.apiKey) : new EmbeddedSupplierClient();
+  if (cfg.url) return new HttpSupplierClient(cfg.url, cfg.apiKey);
+  // audit AAI014-1: di produksi jangan diam-diam jatuh ke katalog tertanam (`SIM-…`),
+  // karena PO akan tampak "terkirim" padahal tidak ada pesanan nyata. Gagal keras.
+  const production = process.env.NODE_ENV === "production" || process.env.NETLIFY === "true";
+  if (production) {
+    throw new Error(
+      "SUPPLIER_HUB_URL wajib diisi di produksi (mode simulasi katalog tertanam tidak diizinkan).",
+    );
+  }
+  return new EmbeddedSupplierClient();
 }

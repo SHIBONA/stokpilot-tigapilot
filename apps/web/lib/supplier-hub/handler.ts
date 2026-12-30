@@ -44,13 +44,24 @@ function state(): HubState {
 }
 
 function apiKey(): string {
-  return process.env.SUPPLIER_HUB_API_KEY || "stokpilot-dev-key";
+  // Tidak ada default publik: key wajib diisi (fail-closed). Di dev lokal, test dapat menyetel env.
+  const key = process.env.SUPPLIER_HUB_API_KEY;
+  if (!key || key.length < 16) {
+    throw new Error("SUPPLIER_HUB_API_KEY wajib diisi (min 16 karakter)");
+  }
+  return key;
 }
 
 function keyMatches(provided: string | null): boolean {
   if (!provided) return false;
+  let expected: string;
+  try {
+    expected = apiKey();
+  } catch {
+    return false;
+  }
   const a = Buffer.from(provided);
-  const b = Buffer.from(apiKey());
+  const b = Buffer.from(expected);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
