@@ -116,10 +116,10 @@ describe("integrasi LLM: fallback Gemini → Groq", () => {
     expect(waiting.provider).toBe("groq");
     expect(waiting.orders).toHaveLength(3);
     expect(waiting.orders.reduce((s, o) => s + o.total_idr, 0)).toBeLessThanOrEqual(3_000_000);
-    expect(groq.decideCalls).toBe(5);
+    expect(groq.decideCalls).toBe(3); // inventory, sales, compute_restock_plan (sisanya lanjutan server)
     expect(gemini.decideCalls).toBe(0); // sudah beralih, tidak mencoba Gemini lagi
-    expect(waiting.tokens_in).toBe(11 + 23 * 5);
-    expect(waiting.tokens_out).toBe(5 + 9 * 5);
+    expect(waiting.tokens_in).toBe(11 + 23 * 3);
+    expect(waiting.tokens_out).toBe(5 + 9 * 3);
 
     const done = await decideApproval(ctx, run.id, { decision: "APPROVE" });
     expect(done.status).toBe("COMPLETED");
@@ -139,7 +139,7 @@ describe("integrasi LLM: fallback Gemini → Groq", () => {
     expect(waiting.status).toBe("WAITING_APPROVAL");
     expect(waiting.provider).toBe("groq");
     expect(gemini.decideCalls).toBe(2);
-    expect(groq.decideCalls).toBe(5);
+    expect(groq.decideCalls).toBe(3); // inventory, sales, compute (sisanya lanjutan server)
     expect(waiting.orders.length).toBeGreaterThan(0);
   });
 

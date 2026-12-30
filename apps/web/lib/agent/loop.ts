@@ -627,8 +627,24 @@ async function handleActLlm(ctx: AgentContext, run: RunRow, iterations: number, 
   let failure: { summary: string; code: string } | null = null;
   let autoFinish = false;
 
+  /** Jalankan tool + catat step/observasi (dipakai untuk lanjutan otomatis setelah compute_restock_plan). */
+  const runTool = async (name: ToolName, args: unknown): Promise<ToolResult> => {
+    newSteps.push({ type: "TOOL_CALL", tool_name: name, args });
+    const t0 = performance.now();
+    const res = await executeTool(name, args, toolContext(ctx, run.id));
+    newSteps.push({
+      type: "TOOL_RESULT",
+      tool_name: name,
+      result: res.ok ? res.result : { error: res.error },
+      duration_ms: elapsed(t0),
+    });
+    newObservations.push({ tool: name, args, result: res.ok ? res.result : { error: res.error } });
+    return res;
+  };
+
   // Satu giliran LLM boleh berisi beberapa panggilan tool baca paralel (maks 24 = jumlah SKU).
   const calls = decide.calls.slice(0, 24);
+  let draftAttempted = false;
   if (calls.length === 0 && !autoFinish) {
     newSteps.push({
       type: "ERROR",
@@ -662,6 +678,7 @@ async function handleActLlm(ctx: AgentContext, run: RunRow, iterations: number, 
       continue;
     }
     const args = parsed.data;
+    if (name === "create_draft_purchase_orders") draftAttempted = true;
     newSteps.push({ type: "TOOL_CALL", tool_name: name, args });
     const t0 = performance.now();
     const res = await executeTool(name, args, toolContext(ctx, run.id));
@@ -726,6 +743,88 @@ async function handleActLlm(ctx: AgentContext, run: RunRow, iterations: number, 
           audits.push({ actor: "AGENT", action: text, entity: "agent_run", entityId: run.id, detail: { report: res.result } });
         }
         break;
+      }
+    }
+  }
+
+  // Lanjutan otomatis: setelah compute_restock_plan menghasilkan kandidat, server mengambil penawaran
+  // pemasok (paralel) lalu membuat draf PO memakai selectSuppliersWithinBudget — fungsi yang sama
+  // dengan yang dipakai LLM — sehingga keputusan harga/pemasok/qty identik tanpa 2 panggilan LLM.
+  const planResult: any = newObservations.find((o) => o.tool === "compute_restock_plan")?.result;
+  if (
+    !failure &&
+    !autoFinish &&
+    !finished &&
+    !draftAttempted &&
+    nextStatus === null &&
+    (state.human_messages ?? []).length === 0 &&
+    Array.isArray(planResult?.items) &&
+    planResult.items.length > 0
+  ) {
+    const items: RestockItem[] = planResult.items;
+    const searchedSkus = new Set(
+      [...(state.observations ?? []), ...newObservations]
+        .filter((o) => o.tool === "search_supplier_offers")
+        .map((o) => (o.args as any)?.sku),
+    );
+    const missing = items.filter((it) => !searchedSkus.has(it.sku));
+    if (missing.length > 0) {
+      const t0 = performance.now();
+      const results = await Promise.all(
+        missing.map((it) =>
+          executeTool("search_supplier_offers", { sku: it.sku, qty: it.qty }, toolContext(ctx, run.id)),
+        ),
+      );
+      const ms = elapsed(t0);
+      missing.forEach((it, i) => {
+        const res = results[i];
+        newSteps.push({ type: "TOOL_CALL", tool_name: "search_supplier_offers", args: { sku: it.sku, qty: it.qty } });
+        newSteps.push({
+          type: "TOOL_RESULT",
+          tool_name: "search_supplier_offers",
+          result: res.ok ? res.result : { error: res.error },
+          duration_ms: Math.round(ms / missing.length),
+        });
+        newObservations.push({ tool: "search_supplier_offers", args: { sku: it.sku, qty: it.qty }, result: res.ok ? res.result : { error: res.error } });
+      });
+    }
+    const offersMap: OfferMap = {};
+    for (const o of [...(state.observations ?? []), ...newObservations]) {
+      if (o.tool !== "search_supplier_offers") continue;
+      const r: any = o.result;
+      if (r?.sku) offersMap[r.sku] = r.offers ?? [];
+    }
+    const selection = selectSuppliersWithinBudget(items, offersMap, run.budget_idr);
+    if (selection.selected.length > 0) {
+      const rationale = `Rencana restock prioritas: ${selection.selected
+        .map((s) => `${s.sku} ${s.qty} pcs (${s.priority})`)
+        .join("; ")}.`;
+      const draft = await runTool("create_draft_purchase_orders", {
+        items: selection.selected.map((s) => ({
+          sku: s.sku,
+          qty: s.qty,
+          supplier_id: s.supplier_id,
+          rationale: s.rationale,
+        })),
+        rationale,
+      });
+      if (!draft.ok) {
+        failure = { summary: `Gagal membuat draf PO: ${draft.error.message}`, code: draft.error.code };
+      } else {
+        const d = draft.result as any;
+        newSteps.push({
+          type: "APPROVAL_REQUEST",
+          result: `Menunggu keputusan pemilik · ${d.po_count} PO · ${rupiah(d.total_idr)}`,
+        });
+        audits.push({
+          actor: "AGENT",
+          action: `Mengajukan ${d.po_count} draf PO untuk ditinjau (total ${rupiah(d.total_idr)})`,
+          entity: "agent_run",
+          entityId: run.id,
+          detail: { po: d.po, budget_idr: run.budget_idr },
+        });
+        nextStatus = "WAITING_APPROVAL";
+        summary = `${d.po_count} draf PO siap ditinjau (total ${rupiah(d.total_idr)} dari anggaran ${rupiah(run.budget_idr)}).`;
       }
     }
   }
