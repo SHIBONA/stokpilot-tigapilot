@@ -308,9 +308,10 @@ export function createDefaultProviders(): LlmProvider[] {
 
 /** Timeout per panggilan: di bawah batas 30 dtk fungsi sinkron Netlify (termasuk retry + fallback). */
 const CIPROUTER_TIMEOUT_MS = 10_000;
-const HAROUTER_TIMEOUT_MS = 12_000;
+/** Timeout per panggilan Harouter. Bisa diatur lewat env HAROUTER_TIMEOUT_MS. */
+const HAROUTER_TIMEOUT_MS = Number(process.env.HAROUTER_TIMEOUT_MS) || 12_000;
 /** Batas total waktu seluruh percobaan berantai sebelum menyerah (di bawah 30 dtk Netlify). */
-const FALLBACK_BUDGET_MS = 25_000;
+const FALLBACK_BUDGET_MS = Number(process.env.FALLBACK_BUDGET_MS) || 25_000;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
