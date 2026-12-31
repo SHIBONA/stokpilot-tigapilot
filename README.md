@@ -4,8 +4,8 @@
 
 Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026, cabang Software Development.
 
-- Live app: `[ISI: URL Vercel]` · `/preview` publik (target QR poster)
-- Video demonstrasi: `[ISI: URL YouTube Unlisted/Drive]` · Repositori: `[ISI: URL GitHub publik]`
+- Live app: **https://stokpilot-tigapilot.netlify.app** · halaman `/preview` publik (target QR poster): https://stokpilot-tigapilot.netlify.app/preview
+- Repositori: **https://github.com/SHIBONA/stokpilot-tigapilot** · Video demonstrasi: `[MENUNGGU: URL YouTube Unlisted/Drive]`
 
 > Semua data adalah **data sintetis** (48 SKU, 8 kategori, 60 hari penjualan, 3 pemasok contoh). Supplier Hub adalah *sandbox partner API* dengan kontrak nyata (HTTP + API key) dan katalog sintetis. Pemasok langganan sendiri bisa ditambah manual di halaman **Pemasok** (mode live).
 
@@ -43,7 +43,7 @@ Tailwind CSS, shadcn/ui, Recharts, dan Lucide **tidak dipakai**; UI memakai CSS 
 
 - **Bun 1.4.4** (lockfile `bun.lock` disertakan) + **Node.js 22+** (diuji 22.19; Next.js tetap memakai runtime Node) — panduan menyarankan Node 20+. Perintah `bun run <skrip>` setara `npm run <skrip>`.
 - **Python 3.11/3.12** untuk `services/supplier-hub` (Docker memakai `python:3.12-slim`).
-- Akun/kunci opsional untuk produksi: Supabase (URL + anon key + service role + `DATABASE_URL`), Gemini dan/atau Groq, Resend + inbox sandbox, Discord webhook, Render (Supplier Hub), Vercel.
+- Akun/kunci opsional untuk produksi: Supabase (URL + anon key + service role + `DATABASE_URL`), Gemini dan/atau Groq, Resend + inbox sandbox, Discord webhook, Netlify (hosting; Supplier Hub sudah berupa Netlify Function).
 - Tanpa kunci apa pun, aplikasi tetap berjalan penuh secara lokal: PGlite + seed otomatis, mode deterministik, katalog tertanam, email simulasi bertanda `sim-email-*`.
 
 ## 4. Struktur Repositori
@@ -103,13 +103,13 @@ bun run dev                             # http://localhost:3000
 Buka `http://localhost:3000/preview` → **Coba Demo** → login otomatis sebagai akun demo → dashboard.
 Produksi lokal: `bun run build && bun run start -- -p 3187`, lalu di terminal lain `node scripts/smoke.mjs` (smoke test HTTP end-to-end).
 
-### Netlify + Neon (produksi)
+### Netlify + Supabase (produksi)
 
 - Site: **https://stokpilot-tigapilot.netlify.app** (`stokpilot-tigapilot`). `apps/web/netlify.toml` memakai `bun run build`, `NODE_VERSION=22`, `BUN_VERSION=1.4.4`; Netlify mendeteksi `bun.lock` lalu menjalankan `bun install`.
 - Database: Postgres **Supabase** (proyek `stokpilot`, ref `hyvzohwenvkyftfueemx`, region `ap-southeast-1`) lewat env `DATABASE_URL` di Netlify; migrasi `supabase/migrations/0001_schema.sql` + `0002_rls.sql` sudah diterapkan (9 tabel, RLS aktif semua). Isi data: `NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… DATABASE_URL=… bun run seed` (`seed.ts` membuat akun demo via Admin API Supabase + seed 48 SKU). `AUTH_SECRET` + `NEXT_PUBLIC_SUPABASE_*` dipakai untuk verifikasi login (Auth Supabase).
 - Env produksi: `AGENT_MODE=llm`, `HAROUTER_API_KEY` + `HAROUTER_MODELS` (dimulai dari `Mercury-3`), `RESEND_API_KEY`, `PO_SANDBOX_INBOX`, `AUTH_SECRET`, `DATABASE_URL`, `STOKPILOT_AUTOSEED=0`, `NEXT_PUBLIC_STOK_MODE=live`, `SUPPLIER_HUB_URL` publik. Kunci tidak pernah di-commit.
 - Batas Netlify: fungsi sinkron maks **30 detik** → `lib/agent/llm.ts` memakai timeout 10–12 dtk per panggilan, anggaran fallback 25 dtk, dan `HAROUTER_MODELS` diurutkan dari model tercepat (Mercury-3, sensenova-6.8-flash, beam-1.0-contributor, solar-mini-4.5). Di Netlify, `CIPROUTER_API_KEY` tidak diset (CipRouter dicoba paling awal dan lebih lambat).
-- Supplier Hub **permanen di Netlify Function** (`apps/web/netlify/functions/supplier-hub.mts` + `apps/web/lib/supplier-hub/handler.ts`, port kontrak FastAPI yang sama): `https://stokpilot-tigapilot.netlify.app/supplier-hub` (`/health`, `/v1/offers`, `/v1/orders`, header `X-API-Key` = `SUPPLIER_HUB_API_KEY`). Layanan FastAPI `services/supplier-hub` tetap ada untuk lokal/Docker/Render; Cloudflare quick tunnel tidak dipakai lagi. Deploy ulang: `cd apps/web && netlify deploy --build --prod`.
+- Supplier Hub **permanen di Netlify Function** (`apps/web/netlify/functions/supplier-hub.mts` + `apps/web/lib/supplier-hub/handler.ts`, port kontrak FastAPI yang sama): `https://stokpilot-tigapilot.netlify.app/supplier-hub` (`/health`, `/v1/offers`, `/v1/orders`, header `X-API-Key` = `SUPPLIER_HUB_API_KEY`). Layanan FastAPI `services/supplier-hub` tetap ada untuk lokal/Docker; Cloudflare quick tunnel tidak dipakai lagi. Deploy ulang: `cd apps/web && netlify deploy --build --prod`.
 - LLM di Netlify: `CIPROUTER_MODEL=solar-mini-4-5` → `qwen-3.8-27b` → Harouter `Mercury-3` (CipRouter `gemini-3.8-flash` ditolak 403 upstream dengan key ini; `auto` terlalu lambat). Di serverless CipRouter bisa gagal cepat lalu otomatis fallback ke Harouter (tercatat di `agent_runs.provider`).
 
 ### Supabase (produksi)
@@ -118,7 +118,7 @@ Produksi lokal: `bun run build && bun run start -- -p 3187`, lalu di terminal la
 2. Isi `DATABASE_URL` (connection string Postgres), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SECRET`, `DEMO_EMAIL`, `DEMO_PASSWORD`.
 3. `cd apps/web && bun run seed -- --reset` — membuat akun demo via Admin API + profile + data sintetis.
 
-### Supplier Hub (lokal / Docker / Render)
+### Supplier Hub (permanen di Netlify Function; lokal / Docker memakai FastAPI)
 
 ```bash
 cd services/supplier-hub
@@ -129,7 +129,7 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt   # Li
 # uji: curl -H "X-API-Key: <SUPPLIER_HUB_API_KEY>" http://127.0.0.1:8001/v1/offers?sku=BR05 ; GET /health
 ```
 Lalu isi `SUPPLIER_HUB_URL=http://127.0.0.1:8001` dan `SUPPLIER_HUB_API_KEY=<kunci yang sama>` di `apps/web/.env.local`. Di repo lokal ini `.env.local` sudah diarahkan ke `http://127.0.0.1:8001`; jalankan uvicorn dengan `SUPPLIER_HUB_API_KEY` dari `.env.local` agar klaim konfirmasi berawalan `SH-` (bila layanan tidak jalan, run berstatus `FAILED` dengan pesan `SUPPLIER_HUB_UNAVAILABLE`).
-Render: deploy folder `services/supplier-hub` (Dockerfile tersedia), set `SUPPLIER_HUB_API_KEY`, catat base URL.
+Layanan FastAPI di atas hanya untuk pengembangan lokal dan Docker; di produksi Supplier Hub sudah permanen sebagai Netlify Function. Docker: `docker build -t supplier-hub services/supplier-hub`, set `SUPPLIER_HUB_API_KEY`, catat base URL.
 
 ## 7. Contoh Penggunaan
 

@@ -108,7 +108,7 @@ flowchart TB
     BR["Browser pemilik toko<br/>/preview · /login · /dashboard · /runs/[id] · /history"]
   end
 
-  subgraph WEB["apps/web — Vercel (Next.js 15 App Router · React 19 · TypeScript)"]
+  subgraph WEB["apps/web — Netlify (Next.js 15 App Router · React 19 · TypeScript)"]
     UI["UI StokPilot"]
     API["Route Handlers API<br/>/api/agent/runs · /step · /approvals · /reports"]
     AUTH["Sesi cookie HttpOnly<br/>HMAC-SHA256 · Supabase Auth / local_users scrypt"]
@@ -122,7 +122,7 @@ flowchart TB
   DET["Mode deterministik<br/>AGENT_MODE=deterministic"]
 
   DB[("PostgreSQL<br/>Supabase + RLS (produksi)<br/>PGlite lokal tanpa DATABASE_URL")]
-  SH["Supplier Hub (FastAPI, Render)<br/>X-API-Key · katalog sintetis 48 SKU · 3 pemasok"]
+  SH["Supplier Hub (Netlify Function, kontrak FastAPI)<br/>X-API-Key · katalog sintetis 48 SKU · 3 pemasok"]
   MAIL["Resend<br/>email PO nyata"]
   DISC["Discord webhook<br/>(opsional)"]
 
@@ -145,11 +145,11 @@ flowchart TB
 **Penjelasan per lapisan.**
 
 - **Klien.** Peramban hanya memegang sesi berupa *cookie* HttpOnly bertanda HMAC-SHA256; API key LLM, Supplier Hub, Resend, dan *service role* tidak pernah dikirim ke klien.
-- **Aplikasi web (`apps/web`).** Next.js 15 App Router [14] menyatukan antarmuka dan Route Handlers API dalam satu *deployment* Vercel: `POST /api/agent/runs` (membuat run, validasi anggaran 100.000–10.000.000), `POST /api/agent/runs/:id/step` (menjalankan satu langkah loop), `GET /api/agent/runs/:id` (state dan langkah), `POST /api/approvals/:runId` (`APPROVE`/`EDIT`/`REJECT`), dan `GET /api/reports/:runId?format=csv|pdf`.
+- **Aplikasi web (`apps/web`).** Next.js 15 App Router [14] menyatukan antarmuka dan Route Handlers API dalam satu *deployment* Netlify (adapter OpenNext; Route Handlers dan *cookie* didukung): `POST /api/agent/runs` (membuat run, validasi anggaran 100.000-10.000.000), `POST /api/agent/runs/:id/step` (menjalankan satu langkah loop), `GET /api/agent/runs/:id` (state dan langkah), `POST /api/approvals/:runId` (`APPROVE`/`EDIT`/`REJECT`), dan `GET /api/reports/:runId?format=csv|pdf`.
 - **Autentikasi dan sesi.** Produksi memakai Supabase Auth; mode lokal memakai tabel `local_users` dengan kata sandi *hash* scrypt. Sesi disimpan pada *cookie* HttpOnly bertanda HMAC-SHA256 dengan `AUTH_SECRET`.
 - **Basis data.** Di produksi, `pg` terhubung ke PostgreSQL Supabase dengan RLS [13]. Tanpa `DATABASE_URL`, pengembangan lokal memakai PGlite (Postgres WASM) sehingga kontrak SQL dan RLS dapat diuji tanpa server basis data.
 - **Agen.** *Agent Orchestrator* adalah implementasi sendiri atas *native function calling* Gemini 2.5 Flash [12] dengan cadangan Llama 3.3 70B di Groq (API kompatibel OpenAI). Mode `AGENT_MODE=deterministic` menjalankan tool tanpa LLM sebagai *degraded mode*. Layanan LLM, Supplier Hub, email, dan webhook hanya dipanggil dari server.
-- **Supplier Hub (`services/supplier-hub`).** Layanan FastAPI [15] terpisah di Render dengan katalog sintetis 48 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya). Endpoint: `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` yang idempoten; semua endpoint memerlukan header `X-API-Key`. Layanan ini adalah *sandbox partner API*: kontrak HTTP-nya nyata, katalognya sintetis, dan dapat ditukar dengan API distributor nyata tanpa mengubah loop agen.
+- **Supplier Hub (`services/supplier-hub`).** *Sandbox partner API* dengan katalog sintetis 48 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya); kontrak HTTP-nya nyata dan dapat ditukar dengan API distributor sungguhan tanpa mengubah loop agen. Kontrak tersebut diimplementasikan dua kali dengan perilaku identik: **produksi** memakai Netlify Function Node/TypeScript (`apps/web/netlify/functions/supplier-hub.mts`) sehingga berada di *origin* dan *deployment* yang sama dengan aplikasi web, sedangkan **pengembangan lokal dan Docker** memakai layanan FastAPI [15] di `services/supplier-hub` (`Dockerfile` tersedia). Endpoint kedua implementasi: `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` yang idempoten; semuanya memerlukan header `X-API-Key`. Keduanya diuji oleh tes terpisah (Vitest untuk Function, pytest untuk FastAPI).
 - **Aksi keluar.** Resend mengirim email PO nyata bila `RESEND_API_KEY` diisi; Discord webhook bersifat opsional sebagai bukti aksi eksternal tambahan.
 
 **Skema basis data (10 tabel).** Seluruh tabel bisnis memakai RLS dengan pemilik = `auth.uid()` (`owner_id`, atau `id` pada `profiles`) [13]; tabel anak yang tidak memiliki `owner_id` dilindungi melalui join ke tabel induk; `audit_logs` hanya mengizinkan `SELECT` dan `INSERT` (tanpa `UPDATE`/`DELETE`) sehingga bersifat *append-only*.

@@ -76,7 +76,7 @@
 
 **Persiapan sebelum tampil (H-1 dan 30 menit sebelum sesi):**
 - Dua laptop (utama + cadangan), hotspot ponsel, semua akun sudah login (aplikasi, inbox email, dashboard Supplier Hub, slide), notifikasi dimatikan.
-- Reset data demo ke baseline **30 menit sebelum sesi**, uji 1 run penuh, lalu reset lagi. Panaskan aplikasi dan Supplier Hub ±15 menit sebelum sesi agar Render tidak tidur.
+- Reset data demo ke baseline **30 menit sebelum sesi**, uji 1 run penuh, lalu reset lagi. Panaskan aplikasi dan Supplier Hub ±15 menit sebelum sesi agar fungsi serverless tidak *cold start* saat sesi dimulai.
 - Rekam video cadangan final versi beku (≤3 menit, alur sama) di laptop, flashdisk, dan Drive; buka tab videonya sebelum presentasi.
 
 **Urutan demo (target ≤2:45):**
@@ -116,10 +116,10 @@
 ### Slide 7 — Arsitektur Sistem · Yaris · 0:35 (5:15–5:50)
 
 **Poin bicara:**
-- **Frontend + API:** Next.js 15 App Router + React 19 + TypeScript di Vercel; UI dan Route Handlers API berada di `apps/web`.
+- **Frontend + API:** Next.js 15 App Router + React 19 + TypeScript di Netlify; UI dan Route Handlers API berada di `apps/web`.
 - **Data & auth:** Supabase PostgreSQL + Auth + RLS di produksi; pengembangan lokal memakai PGlite (Postgres WASM) tanpa `DATABASE_URL`, dan `pg` ke PostgreSQL Supabase bila `DATABASE_URL` diisi. Sesi memakai *cookie* HttpOnly bertanda HMAC-SHA256.
 - **Agen:** Agent Orchestrator buatan sendiri (maks. 12 iterasi) memanggil Gemini 2.5 Flash melalui `@google/genai` (*native function calling*); cadangan Llama 3.3 70B di Groq; mode deterministik sebagai *degraded mode* tanpa LLM.
-- **Tool & layanan eksternal:** 8 tool tervalidasi Zod; Supplier Hub adalah layanan FastAPI terpisah di Render dengan katalog sintetis 48 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), dilindungi `X-API-Key`, menyediakan `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` idempoten; email PO dikirim nyata lewat Resend; Discord webhook opsional.
+- **Tool & layanan eksternal:** 8 tool tervalidasi Zod; Supplier Hub adalah *sandbox partner API* dengan kontrak HTTP yang sama, diimplementasikan Netlify Function (produksi) dan FastAPI (lokal/Docker), dengan katalog sintetis 48 SKU dan 3 pemasok (PT Sumber Makmur, CV Anugerah Grosir, Toko Grosir Jaya), dilindungi `X-API-Key`, menyediakan `GET /health`, `GET /v1/offers?sku=`, dan `POST /v1/orders` idempoten; email PO dikirim nyata lewat Resend; Discord webhook opsional.
 - **Batas kepercayaan:** semua API key dan *service role* hanya di server; pemilik toko melihat data miliknya sendiri melalui RLS.
 
 **Transisi:** "Dengan arsitektur ini, bagaimana agen mengambil keputusan?"
