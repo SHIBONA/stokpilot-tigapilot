@@ -145,6 +145,38 @@ export async function getAsOf(q: Queryable, ownerId: string): Promise<string> {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }
 
+/**
+ * Agregat penjualan harian per SKU untuk jendela `days` hari terakhir (sampai asOf).
+ * Dipakai dasbor agar tidak menarik seluruh baris penjualan (ribuan) ke Node.
+ * Mengembalikan `{ asOf, sales }` dengan bentuk SaleInput yang sama.
+ */
+export async function loadSalesWindow(
+  q: Queryable,
+  ownerId: string,
+  days: number,
+): Promise<{ asOf: string; sales: SaleInput[] }> {
+  const asOf = await getAsOf(q, ownerId);
+  const start = new Date(`${asOf}T00:00:00.000Z`);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  const from = start.toISOString().slice(0, 10);
+  const result = await q.query(
+    `select p.sku as sku, to_char(s.sold_at, 'YYYY-MM-DD') as sold_at, sum(s.qty)::int as qty
+     from sales s join products p on p.id = s.product_id
+     where s.owner_id = $1 and s.sold_at >= $2 and s.sold_at <= $3
+     group by p.sku, s.sold_at
+     order by p.sku, s.sold_at`,
+    [ownerId, from, asOf],
+  );
+  return {
+    asOf,
+    sales: result.rows.map((r) => ({
+      sku: r.sku,
+      sold_at: r.sold_at,
+      qty: Number(r.qty),
+    })),
+  };
+}
+
 export function todayJakarta(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }

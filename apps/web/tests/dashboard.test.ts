@@ -5,22 +5,19 @@ import { createRun, getDashboard, getRunDto, listRuns, stepRun } from "../lib/ag
 import type { Offer } from "../lib/analytics";
 
 /** SupplierClient yang menghitung panggilan katalog (indikator biaya HTTP di produksi). */
-class CountingClient implements SupplierClient {
-  mode = "embedded" as const;
+class CountingClient extends EmbeddedSupplierClient {
   getAllOffersCalls = 0;
   getOffersCalls = 0;
-  private inner = new EmbeddedSupplierClient(freshCatalog());
-
+  constructor() {
+    super(freshCatalog());
+  }
   async getAllOffers() {
     this.getAllOffersCalls++;
-    return this.inner.getAllOffers();
+    return super.getAllOffers();
   }
   async getOffers(sku: string): Promise<Offer[]> {
     this.getOffersCalls++;
-    return this.inner.getOffers(sku);
-  }
-  createOrder(input: Parameters<SupplierClient["createOrder"]>[0]) {
-    return this.inner.createOrder(input);
+    return super.getOffers(sku);
   }
 }
 
@@ -63,5 +60,21 @@ describe("dashboard & riwayat: ringan tanpa katalog penawaran per run", () => {
     expect(detail.steps.length).toBeGreaterThan(0);
     expect(detail.orders[0].items[0].offers?.length).toBeGreaterThan(0);
     expect(supplier.getAllOffersCalls).toBe(catalogCallsAfterRun + 1);
+  });
+
+  it("dasbor memakai agregasi SQL 28 hari dengan hasil sama seperti perhitungan penuh", async () => {
+    const { db, ctx } = await setup();
+    const dash = await getDashboard(ctx);
+    // Hitung ulang dengan jalur lama (tarik semua penjualan) sebagai pembanding.
+    const { loadProducts, loadSales, getAsOf } = await import("../lib/agent/repo");
+    const { computeInventoryStatus } = await import("../lib/analytics");
+    const [products, sales, asOf] = await Promise.all([
+      loadProducts(db, ctx.ownerId),
+      loadSales(db, ctx.ownerId),
+      getAsOf(db, ctx.ownerId),
+    ]);
+    const inventory = computeInventoryStatus(products, sales, asOf, { days: 28 });
+    expect(dash.critical).toBe(inventory.filter((r) => r.priority === "Kritis").length);
+    expect(dash.value_idr).toBe(inventory.reduce((s, r) => s + r.stock_value_idr, 0));
   });
 });

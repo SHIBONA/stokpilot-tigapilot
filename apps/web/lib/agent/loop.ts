@@ -25,6 +25,7 @@ import {
   loadProducts,
   loadRun,
   loadSales,
+  loadSalesWindow,
   normalizeRun,
   type PoRow,
   type RunRow,
@@ -150,12 +151,10 @@ export async function getDashboard(ctx: AgentContext): Promise<{
   value_idr: number;
   runs: RunSummaryDto[];
 }> {
-  const profileRes = await ctx.db.query("select store_name from profiles where id = $1", [ctx.ownerId]);
-  const storeName = profileRes.rows[0]?.store_name ?? "Warung";
-  const [products, sales, asOf, runsRes] = await Promise.all([
+  const [profileRes, products, window, runsRes] = await Promise.all([
+    ctx.db.query("select store_name from profiles where id = $1", [ctx.ownerId]),
     loadProducts(ctx.db, ctx.ownerId),
-    loadSales(ctx.db, ctx.ownerId),
-    getAsOf(ctx.db, ctx.ownerId),
+    loadSalesWindow(ctx.db, ctx.ownerId, 28),
     // Dashboard hanya butuh ringkasan 8 run terbaru — tanpa step, audit, item PO, atau katalog penawaran.
     ctx.db.query(
       `select id, instruction, budget_idr, status, summary, provider, steps_count, tokens_in, tokens_out,
@@ -164,7 +163,8 @@ export async function getDashboard(ctx: AgentContext): Promise<{
       [ctx.ownerId],
     ),
   ]);
-  const inventory = computeInventoryStatus(products, sales, asOf, { days: 28 });
+  const storeName = profileRes.rows[0]?.store_name ?? "Warung";
+  const inventory = computeInventoryStatus(products, window.sales, window.asOf, { days: 28 });
   const critical = inventory.filter((r) => r.priority === "Kritis").length;
   const value = inventory.reduce((sum, r) => sum + r.stock_value_idr, 0);
   const runs: RunSummaryDto[] = runsRes.rows.map((row) => ({
