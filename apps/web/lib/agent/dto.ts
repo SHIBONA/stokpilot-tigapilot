@@ -61,6 +61,28 @@ export type RunDto = {
   audit_logs: { created_at: string; actor: string; action: string }[];
 };
 
+export type RunSummaryDto = Pick<
+  RunDto,
+  | "id"
+  | "instruction"
+  | "budget_idr"
+  | "status"
+  | "summary"
+  | "provider"
+  | "steps_count"
+  | "tokens_in"
+  | "tokens_out"
+  | "created_at"
+  | "finished_at"
+>;
+
+export type RunDtoOptions = {
+  /** Sertakan daftar step (default true). Dashboard/riwayat tidak membutuhkannya. */
+  includeSteps?: boolean;
+  /** Sertakan katalog penawaran untuk item PO (default true). Hanya dibutuhkan halaman Approval. */
+  includeOffers?: boolean;
+};
+
 export function toIso(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   if (value instanceof Date) return value.toISOString();
@@ -68,17 +90,58 @@ export function toIso(value: unknown): string | null {
   return Number.isNaN(d.getTime()) ? String(value) : d.toISOString();
 }
 
-export async function buildRunDto(db: Db, run: RunRow, suppliers?: SupplierClient): Promise<RunDto> {
-  const stepsRes = await db.query(
-    "select idx, type, tool_name, args, result, duration_ms, created_at from agent_steps where run_id = $1 order by idx",
-    [run.id],
-  );
-  const posRes = await db.query(
-    `select id, supplier_id, supplier_name, status, total_idr, external_confirmation, email_message_id, created_at
-     from purchase_orders where run_id = $1 and owner_id = $2 and status <> 'REJECTED'
-     order by created_at, supplier_id`,
-    [run.id, run.owner_id],
-  );
+export async function buildRunDto(
+  db: Db,
+  run: RunRow,
+  suppliers?: SupplierClient,
+  opts: RunDtoOptions = {},
+): Promise<RunDto> {
+  const includeSteps = opts.includeSteps !== false;
+  const includeOffers = opts.includeOffers !== false;
+
+  // Panggilan katalog penawaran (HTTP ke Supplier Hub) dimulai lebih awal agar paralel dengan query DB.
+  const offersPromise: Promise<Record<string, Offer[]> | null> =
+    includeOffers && run.status === "WAITING_APPROVAL" && suppliers
+      ? suppliers
+          .getAllOffers()
+          .then((all) => {
+            const bySku: Record<string, Offer[]> = {};
+            for (const o of all) {
+              const list = bySku[o.sku] ?? [];
+              list.push({
+                supplier_id: o.supplier_id,
+                supplier_name: o.supplier_name,
+                unit_price_idr: Number(o.unit_price_idr),
+                moq: Number(o.moq),
+                lead_time_days: Number(o.lead_time_days),
+                stock_available: Number(o.stock_available),
+              });
+              bySku[o.sku] = list;
+            }
+            for (const key of Object.keys(bySku)) bySku[key] = sortOffers(bySku[key]);
+            return bySku;
+          })
+          .catch(() => null)
+      : Promise.resolve(null);
+
+  const [stepsRes, posRes, auditRes] = await Promise.all([
+    includeSteps
+      ? db.query(
+          "select idx, type, tool_name, args, result, duration_ms, created_at from agent_steps where run_id = $1 order by idx",
+          [run.id],
+        )
+      : Promise.resolve({ rows: [] as any[] }),
+    db.query(
+      `select id, supplier_id, supplier_name, status, total_idr, external_confirmation, email_message_id, created_at
+       from purchase_orders where run_id = $1 and owner_id = $2 and status <> 'REJECTED'
+       order by created_at, supplier_id`,
+      [run.id, run.owner_id],
+    ),
+    db.query(
+      "select created_at, actor, action from audit_logs where run_id = $1 and owner_id = $2 order by created_at, id",
+      [run.id, run.owner_id],
+    ),
+  ]);
   const poIds: string[] = posRes.rows.map((r) => r.id);
   let itemsByPo = new Map<string, any[]>();
   if (poIds.length > 0) {
@@ -95,28 +158,7 @@ export async function buildRunDto(db: Db, run: RunRow, suppliers?: SupplierClien
     }
   }
 
-  let offersBySku: Record<string, Offer[]> | null = null;
-  if (run.status === "WAITING_APPROVAL" && suppliers) {
-    try {
-      const all = await suppliers.getAllOffers();
-      offersBySku = {};
-      for (const o of all) {
-        const list = offersBySku[o.sku] ?? [];
-        list.push({
-          supplier_id: o.supplier_id,
-          supplier_name: o.supplier_name,
-          unit_price_idr: Number(o.unit_price_idr),
-          moq: Number(o.moq),
-          lead_time_days: Number(o.lead_time_days),
-          stock_available: Number(o.stock_available),
-        });
-        offersBySku[o.sku] = list;
-      }
-      for (const key of Object.keys(offersBySku)) offersBySku[key] = sortOffers(offersBySku[key]);
-    } catch {
-      offersBySku = null;
-    }
-  }
+  const offersBySku = await offersPromise;
 
   const orders: RunOrderDto[] = posRes.rows.map((po) => ({
     id: po.id,
@@ -136,11 +178,6 @@ export async function buildRunDto(db: Db, run: RunRow, suppliers?: SupplierClien
       ...(offersBySku?.[item.sku] ? { offers: offersBySku[item.sku] } : {}),
     })),
   }));
-
-  const auditRes = await db.query(
-    "select created_at, actor, action from audit_logs where run_id = $1 and owner_id = $2 order by created_at, id",
-    [run.id, run.owner_id],
-  );
 
   return {
     id: run.id,

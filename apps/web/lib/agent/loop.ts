@@ -30,7 +30,7 @@ import {
   type RunRow,
   type RunStatus,
 } from "./repo";
-import { buildRunDto, type RunDto } from "./dto";
+import { buildRunDto, toIso, type RunDto, type RunSummaryDto } from "./dto";
 import {
   LlmUnavailableError,
   callDecideWithFallback,
@@ -134,34 +134,63 @@ export async function listRuns(ctx: AgentContext): Promise<RunDto[]> {
     "select * from agent_runs where owner_id = $1 order by created_at desc, id desc",
     [ctx.ownerId],
   );
-  const out: RunDto[] = [];
-  for (const row of res.rows) out.push(await buildRunDto(ctx.db, normalizeRun(row), ctx.suppliers));
-  return out;
+  // Paralel: tiap run hanya beberapa query; sebelumnya berurutan (25 run ≈ 20 dtk).
+  // Daftar riwayat tidak menampilkan step maupun katalog penawaran per item, jadi
+  // keduanya dihilangkan (sebelumnya 1× HTTP getAllOffers() untuk tiap run WAITING_APPROVAL).
+  return Promise.all(
+    res.rows.map((row) =>
+      buildRunDto(ctx.db, normalizeRun(row), ctx.suppliers, { includeSteps: false, includeOffers: false }),
+    ),
+  );
 }
 
 export async function getDashboard(ctx: AgentContext): Promise<{
   store_name: string;
   critical: number;
   value_idr: number;
-  runs: RunDto[];
+  runs: RunSummaryDto[];
 }> {
   const profileRes = await ctx.db.query("select store_name from profiles where id = $1", [ctx.ownerId]);
   const storeName = profileRes.rows[0]?.store_name ?? "Warung";
-  const [products, sales, asOf, runs] = await Promise.all([
+  const [products, sales, asOf, runsRes] = await Promise.all([
     loadProducts(ctx.db, ctx.ownerId),
     loadSales(ctx.db, ctx.ownerId),
     getAsOf(ctx.db, ctx.ownerId),
-    listRuns(ctx),
+    // Dashboard hanya butuh ringkasan 8 run terbaru — tanpa step, audit, item PO, atau katalog penawaran.
+    ctx.db.query(
+      `select id, instruction, budget_idr, status, summary, provider, steps_count, tokens_in, tokens_out,
+              created_at, finished_at
+       from agent_runs where owner_id = $1 order by created_at desc, id desc limit 8`,
+      [ctx.ownerId],
+    ),
   ]);
   const inventory = computeInventoryStatus(products, sales, asOf, { days: 28 });
   const critical = inventory.filter((r) => r.priority === "Kritis").length;
   const value = inventory.reduce((sum, r) => sum + r.stock_value_idr, 0);
-  return { store_name: storeName, critical, value_idr: value, runs: runs.slice(0, 8) };
+  const runs: RunSummaryDto[] = runsRes.rows.map((row) => ({
+    id: row.id,
+    instruction: row.instruction,
+    budget_idr: Number(row.budget_idr),
+    status: row.status,
+    summary: row.summary ?? null,
+    provider: row.provider ?? null,
+    steps_count: Number(row.steps_count ?? 0),
+    tokens_in: Number(row.tokens_in ?? 0),
+    tokens_out: Number(row.tokens_out ?? 0),
+    created_at: toIso(row.created_at)!,
+    finished_at: toIso(row.finished_at),
+  }));
+  return { store_name: storeName, critical, value_idr: value, runs };
 }
 
+/**
+ * Lease step 90 detik — lebih lama dari `maxDuration` route (60 dtk) dan anggaran fallback LLM
+ * (25 dtk), sehingga lock tidak kedaluwarsa di tengah request dan dua `step` tidak berjalan
+ * bersamaan (audit AAI001-4 / AAI013-1: PO draf ganda, nextStepIndex balapan).
+ */
 async function acquireLock(db: AgentContext["db"], ownerId: string, runId: string): Promise<RunRow | null> {
   const res = await db.query(
-    `update agent_runs set lock_until = now() + interval '30 seconds'
+    `update agent_runs set lock_until = now() + interval '90 seconds'
      where id = $1 and owner_id = $2 and (lock_until is null or lock_until < now())
      returning *`,
     [runId, ownerId],
