@@ -96,12 +96,32 @@ export async function buildRunDto(
   suppliers?: SupplierClient,
   opts: RunDtoOptions = {},
 ): Promise<RunDto> {
+  const [dto] = await buildRunDtos(db, [run], suppliers, opts);
+  return dto;
+}
+
+/**
+ * Bangun DTO untuk banyak run sekaligus dengan query ter-batch (3–4 query total, bukan
+ * 4–5 query per run). Dipakai daftar riwayat agar tidak N+1.
+ */
+export async function buildRunDtos(
+  db: Db,
+  runs: RunRow[],
+  suppliers?: SupplierClient,
+  opts: RunDtoOptions = {},
+): Promise<RunDto[]> {
+  if (runs.length === 0) return [];
   const includeSteps = opts.includeSteps !== false;
   const includeOffers = opts.includeOffers !== false;
+  const runIds = runs.map((r) => r.id);
+  const ownerIds = [...new Set(runs.map((r) => r.owner_id))];
+  const placeholders = (items: unknown[], start = 0) => items.map((_, i) => `$${start + i + 1}`).join(",");
+  const runPh = placeholders(runIds);
+  const ownerPh = placeholders(ownerIds, runIds.length);
 
   // Panggilan katalog penawaran (HTTP ke Supplier Hub) dimulai lebih awal agar paralel dengan query DB.
   const offersPromise: Promise<Record<string, Offer[]> | null> =
-    includeOffers && run.status === "WAITING_APPROVAL" && suppliers
+    includeOffers && suppliers && runs.some((r) => r.status === "WAITING_APPROVAL")
       ? suppliers
           .getAllOffers()
           .then((all) => {
@@ -127,29 +147,52 @@ export async function buildRunDto(
   const [stepsRes, posRes, auditRes] = await Promise.all([
     includeSteps
       ? db.query(
-          "select idx, type, tool_name, args, result, duration_ms, created_at from agent_steps where run_id = $1 order by idx",
-          [run.id],
+          `select run_id, idx, type, tool_name, args, result, duration_ms, created_at
+           from agent_steps where run_id in (${runPh}) order by run_id, idx`,
+          runIds,
         )
       : Promise.resolve({ rows: [] as any[] }),
     db.query(
-      `select id, supplier_id, supplier_name, status, total_idr, external_confirmation, email_message_id, created_at
-       from purchase_orders where run_id = $1 and owner_id = $2 and status <> 'REJECTED'
-       order by created_at, supplier_id`,
-      [run.id, run.owner_id],
+      `select id, run_id, supplier_id, supplier_name, status, total_idr, external_confirmation, email_message_id, created_at
+       from purchase_orders
+       where run_id in (${runPh}) and owner_id in (${ownerPh}) and status <> 'REJECTED'
+       order by run_id, created_at, supplier_id`,
+      [...runIds, ...ownerIds],
     ),
     db.query(
-      "select created_at, actor, action from audit_logs where run_id = $1 and owner_id = $2 order by created_at, id",
-      [run.id, run.owner_id],
+      `select run_id, created_at, actor, action from audit_logs
+       where run_id in (${runPh}) and owner_id in (${ownerPh}) order by run_id, created_at, id`,
+      [...runIds, ...ownerIds],
     ),
   ]);
-  const poIds: string[] = posRes.rows.map((r) => r.id);
-  let itemsByPo = new Map<string, any[]>();
-  if (poIds.length > 0) {
-    const placeholders = poIds.map((_, i) => `$${i + 1}`).join(",");
+
+  const stepsByRun = new Map<string, any[]>();
+  for (const s of stepsRes.rows) {
+    const list = stepsByRun.get(s.run_id) ?? [];
+    list.push(s);
+    stepsByRun.set(s.run_id, list);
+  }
+  const posByRun = new Map<string, any[]>();
+  const allPoIds: string[] = [];
+  for (const po of posRes.rows) {
+    const list = posByRun.get(po.run_id) ?? [];
+    list.push(po);
+    posByRun.set(po.run_id, list);
+    allPoIds.push(po.id);
+  }
+  const auditByRun = new Map<string, any[]>();
+  for (const a of auditRes.rows) {
+    const list = auditByRun.get(a.run_id) ?? [];
+    list.push(a);
+    auditByRun.set(a.run_id, list);
+  }
+
+  const itemsByPo = new Map<string, any[]>();
+  if (allPoIds.length > 0) {
     const itemsRes = await db.query(
       `select po_id, sku, name, qty, unit_price_idr, subtotal_idr, rationale from purchase_order_items
-       where po_id in (${placeholders}) order by sku`,
-      poIds,
+       where po_id in (${placeholders(allPoIds)}) order by po_id, sku`,
+      allPoIds,
     );
     for (const item of itemsRes.rows) {
       const list = itemsByPo.get(item.po_id) ?? [];
@@ -160,52 +203,55 @@ export async function buildRunDto(
 
   const offersBySku = await offersPromise;
 
-  const orders: RunOrderDto[] = posRes.rows.map((po) => ({
-    id: po.id,
-    supplier_id: po.supplier_id,
-    supplier_name: po.supplier_name,
-    status: po.status,
-    total_idr: Number(po.total_idr),
-    external_confirmation: po.external_confirmation ?? null,
-    email_message_id: po.email_message_id ?? null,
-    items: (itemsByPo.get(po.id) ?? []).map((item) => ({
-      sku: item.sku,
-      name: item.name,
-      qty: Number(item.qty),
-      unit_price_idr: Number(item.unit_price_idr),
-      subtotal_idr: Number(item.subtotal_idr),
-      rationale: item.rationale ?? "",
-      ...(offersBySku?.[item.sku] ? { offers: offersBySku[item.sku] } : {}),
-    })),
-  }));
+  return runs.map((run) => {
+    const pos = posByRun.get(run.id) ?? [];
+    const orders: RunOrderDto[] = pos.map((po) => ({
+      id: po.id,
+      supplier_id: po.supplier_id,
+      supplier_name: po.supplier_name,
+      status: po.status,
+      total_idr: Number(po.total_idr),
+      external_confirmation: po.external_confirmation ?? null,
+      email_message_id: po.email_message_id ?? null,
+      items: (itemsByPo.get(po.id) ?? []).map((item) => ({
+        sku: item.sku,
+        name: item.name,
+        qty: Number(item.qty),
+        unit_price_idr: Number(item.unit_price_idr),
+        subtotal_idr: Number(item.subtotal_idr),
+        rationale: item.rationale ?? "",
+        ...(offersBySku?.[item.sku] ? { offers: offersBySku[item.sku] } : {}),
+      })),
+    }));
 
-  return {
-    id: run.id,
-    instruction: run.instruction,
-    budget_idr: Number(run.budget_idr),
-    status: run.status,
-    plan: run.plan ?? null,
-    summary: run.summary ?? null,
-    provider: run.provider ?? null,
-    steps_count: Number(run.steps_count ?? 0),
-    tokens_in: Number(run.tokens_in ?? 0),
-    tokens_out: Number(run.tokens_out ?? 0),
-    created_at: toIso(run.created_at)!,
-    finished_at: toIso(run.finished_at),
-    steps: stepsRes.rows.map((s) => ({
-      idx: Number(s.idx),
-      type: s.type,
-      tool_name: s.tool_name ?? null,
-      args: s.args ?? null,
-      result: s.result ?? null,
-      duration_ms: s.duration_ms === null || s.duration_ms === undefined ? null : Number(s.duration_ms),
-      created_at: toIso(s.created_at)!,
-    })),
-    orders,
-    audit_logs: auditRes.rows.map((a) => ({
-      created_at: toIso(a.created_at)!,
-      actor: a.actor,
-      action: a.action,
-    })),
-  };
+    return {
+      id: run.id,
+      instruction: run.instruction,
+      budget_idr: Number(run.budget_idr),
+      status: run.status,
+      plan: run.plan ?? null,
+      summary: run.summary ?? null,
+      provider: run.provider ?? null,
+      steps_count: Number(run.steps_count ?? 0),
+      tokens_in: Number(run.tokens_in ?? 0),
+      tokens_out: Number(run.tokens_out ?? 0),
+      created_at: toIso(run.created_at)!,
+      finished_at: toIso(run.finished_at),
+      steps: (stepsByRun.get(run.id) ?? []).map((s) => ({
+        idx: Number(s.idx),
+        type: s.type,
+        tool_name: s.tool_name ?? null,
+        args: s.args ?? null,
+        result: s.result ?? null,
+        duration_ms: s.duration_ms === null || s.duration_ms === undefined ? null : Number(s.duration_ms),
+        created_at: toIso(s.created_at)!,
+      })),
+      orders,
+      audit_logs: (auditByRun.get(run.id) ?? []).map((a) => ({
+        created_at: toIso(a.created_at)!,
+        actor: a.actor,
+        action: a.action,
+      })),
+    };
+  });
 }

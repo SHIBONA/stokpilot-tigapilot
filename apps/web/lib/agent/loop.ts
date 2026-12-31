@@ -31,7 +31,7 @@ import {
   type RunRow,
   type RunStatus,
 } from "./repo";
-import { buildRunDto, toIso, type RunDto, type RunSummaryDto } from "./dto";
+import { buildRunDto, buildRunDtos, toIso, type RunDto, type RunSummaryDto } from "./dto";
 import {
   LlmUnavailableError,
   callDecideWithFallback,
@@ -135,13 +135,13 @@ export async function listRuns(ctx: AgentContext): Promise<RunDto[]> {
     "select * from agent_runs where owner_id = $1 order by created_at desc, id desc",
     [ctx.ownerId],
   );
-  // Paralel: tiap run hanya beberapa query; sebelumnya berurutan (25 run ≈ 20 dtk).
-  // Daftar riwayat tidak menampilkan step maupun katalog penawaran per item, jadi
-  // keduanya dihilangkan (sebelumnya 1× HTTP getAllOffers() untuk tiap run WAITING_APPROVAL).
-  return Promise.all(
-    res.rows.map((row) =>
-      buildRunDto(ctx.db, normalizeRun(row), ctx.suppliers, { includeSteps: false, includeOffers: false }),
-    ),
+  // Satu batch query untuk semua run (bukan 4–5 query per run): 25 run sebelumnya ≈ 4 dtk.
+  // Daftar riwayat tidak menampilkan step maupun katalog penawaran per item, jadi keduanya dihilangkan.
+  return buildRunDtos(
+    ctx.db,
+    res.rows.map(normalizeRun),
+    ctx.suppliers,
+    { includeSteps: false, includeOffers: false },
   );
 }
 

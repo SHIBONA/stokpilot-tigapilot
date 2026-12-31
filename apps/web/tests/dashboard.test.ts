@@ -77,4 +77,27 @@ describe("dashboard & riwayat: ringan tanpa katalog penawaran per run", () => {
     expect(dash.critical).toBe(inventory.filter((r) => r.priority === "Kritis").length);
     expect(dash.value_idr).toBe(inventory.reduce((s, r) => s + r.stock_value_idr, 0));
   });
+
+  it("listRuns mem-batch beberapa run: data per run lengkap dan terpisah", async () => {
+    const supplier = new CountingClient();
+    const { ctx } = await setup({ suppliers: supplier });
+    const a = await createRun(ctx, { instruction: "Restock A.", budget_idr: 1_000_000 });
+    const b = await createRun(ctx, { instruction: "Restock B.", budget_idr: 2_000_000 });
+    await drain((id) => stepRun(ctx, id), a.id);
+    await drain((id) => stepRun(ctx, id), b.id);
+
+    const runs = await listRuns(ctx);
+    expect(runs).toHaveLength(2);
+    const byId = new Map(runs.map((r) => [r.id, r]));
+    expect(byId.get(a.id)!.budget_idr).toBe(1_000_000);
+    expect(byId.get(b.id)!.budget_idr).toBe(2_000_000);
+    expect(byId.get(a.id)!.orders.length).toBeGreaterThan(0);
+    expect(byId.get(b.id)!.orders.length).toBeGreaterThan(0);
+    // order milik run lain tidak bocor
+    const aPo = new Set(byId.get(a.id)!.orders.map((o) => o.id));
+    expect(byId.get(b.id)!.orders.every((o) => !aPo.has(o.id))).toBe(true);
+    // audit tiap run miliknya sendiri
+    expect(byId.get(a.id)!.audit_logs.length).toBeGreaterThan(0);
+    expect(byId.get(b.id)!.audit_logs.length).toBeGreaterThan(0);
+  });
 });
