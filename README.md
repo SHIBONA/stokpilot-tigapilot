@@ -152,7 +152,7 @@ Ubah `DEMO_EMAIL`/`DEMO_PASSWORD` sebelum deploy produksi lalu jalankan `bun run
 
 ## 9. Lisensi & Ucapan Terima Kasih
 
-Kode StokPilot dirilis di bawah **MIT License** (`LICENSE`). Dependensi pihak ketiga: Next.js, React, Zod, pg, pdf-lib, Vitest, esbuild, Bun (MIT); TypeScript, PGlite, `@google/genai` (Apache-2.0); Font Public Sans & Source Serif 4 (SIL OFL 1.1); FastAPI, Pydantic (MIT); Uvicorn (BSD-3-Clause); Supabase (Apache-2.0). Terima kasih kepada Google DeepMind/Google AI (Gemini API), Groq, Supabase, Vercel, Resend, dan GDGOC IPB University.
+Kode StokPilot dirilis di bawah **MIT License** (`LICENSE`). Dependensi pihak ketiga: Next.js, React, Zod, pg, pdf-lib, Vitest, esbuild, Bun (MIT); TypeScript, PGlite, `@google/genai` (Apache-2.0); Font Public Sans & Source Serif 4 (SIL OFL 1.1); FastAPI, Pydantic (MIT); Uvicorn (BSD-3-Clause); Supabase (Apache-2.0). Terima kasih kepada Google DeepMind/Google AI (Gemini API), Groq, Supabase, Netlify, Resend, dan GDGOC IPB University.
 
 ---
 
