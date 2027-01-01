@@ -44,7 +44,7 @@ Tailwind CSS, shadcn/ui, Recharts, dan Lucide **tidak dipakai**; UI memakai CSS 
 - **Bun 1.4.4** (lockfile `bun.lock` disertakan) + **Node.js 22+** (diuji 22.19; Next.js tetap memakai runtime Node) — panduan menyarankan Node 20+. Perintah `bun run <skrip>` setara `npm run <skrip>`.
 - **Python 3.11/3.12** untuk `services/supplier-hub` (Docker memakai `python:3.12-slim`).
 - Akun/kunci opsional untuk produksi: Supabase (URL + anon key + service role + `DATABASE_URL`), Gemini dan/atau Groq, Resend + inbox sandbox, Discord webhook, Netlify (hosting; Supplier Hub sudah berupa Netlify Function).
-- Tanpa kunci apa pun, aplikasi tetap berjalan penuh secara lokal: PGlite + seed otomatis, mode deterministik, katalog tertanam, email simulasi bertanda `sim-email-*`.
+- Untuk lokal, hanya `AUTH_SECRET` yang wajib diisi (cara membuatnya ada di bagian 6). Tanpa kunci layanan luar, aplikasi tetap berjalan penuh: PGlite + seed otomatis, mode deterministik, katalog tertanam, email simulasi bertanda `sim-email-*`.
 
 ## 4. Struktur Repositori
 
@@ -74,8 +74,10 @@ Salin `.env.example` → `apps/web/.env.local` (jangan pernah commit `.env`/`.en
 | :--- | :--- | :--- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Produksi | Supabase Auth (verifikasi login dari server) |
 | `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` | Produksi | Koneksi `pg` ke Postgres Supabase; seed akun demo admin. Bila `DATABASE_URL` kosong → PGlite lokal `.data/pglite` |
-| `AUTH_SECRET` | Produksi | Kunci HMAC cookie sesi (wajib di produksi) |
+| `AUTH_SECRET` | ya | Kunci HMAC cookie sesi: acak, minimal 32 karakter. Bila kosong atau terlalu pendek, login gagal dengan error 500 |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | ya (default lokal) | Akun demo tombol **Masuk sebagai Akun Demo** (default `demo@stokpilot.local` / `demo1234`) |
+| `ALLOW_DEMO_APPROVE` | lokal | `1` = sesi dari tombol demo boleh menyetujui PO. Bila kosong, persetujuan ditolak (403) dan harus lewat login email. Kosongkan di produksi |
+| `ALLOW_DEMO_LOGIN` | opsional | `1` = tombol demo aktif di mode produksi. Di `bun run dev` tombol ini aktif kecuali diisi `0` |
 | `AGENT_MODE` | tidak | `auto` (default; LLM bila ada API key) \| `llm` \| `deterministic` |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | untuk LLM | Gemini 2.5 Flash utama, Groq cadangan (`GEMINI_MODEL`, `GROQ_MODEL` opsional) |
 | `CIPROUTER_API_KEY`, `CIPROUTER_BASE_URL`, `CIPROUTER_MODEL`, `CIPROUTER_FALLBACK_MODEL` | opsional | Gateway CipRouter (default `https://ciprouter.com/v1`), provider `ciprouter` + `ciprouter-fallback` |
@@ -83,7 +85,7 @@ Salin `.env.example` → `apps/web/.env.local` (jangan pernah commit `.env`/`.en
 | `SUPPLIER_HUB_URL`, `SUPPLIER_HUB_API_KEY` | produksi | Layanan Supplier Hub; bila URL kosong → katalog tertanam `services/supplier-hub/catalog.json` |
 | `RESEND_API_KEY`, `PO_FROM_EMAIL`, `PO_SANDBOX_INBOX` | untuk email nyata | Email PO via Resend; bila kosong → simulasi `sim-email-*` |
 | `DISCORD_WEBHOOK_URL` | opsional | Notifikasi dispatch tambahan |
-| `NEXT_PUBLIC_STOK_MODE` | ya | `live` = UI memakai API tim (`.env.local` repo ini sudah `live`); nilai lain = mode simulasi lokal bawaan Yaris |
+| `NEXT_PUBLIC_STOK_MODE` | ya | `live` = UI memakai API tim (`.env.example` sudah `live`); nilai lain = mode simulasi lokal bawaan Yaris |
 | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_REPO_URL`, `NEXT_PUBLIC_VIDEO_URL` | produksi | Tautan publik & `/preview` |
 
 ## 6. Menjalankan Proyek
@@ -92,16 +94,22 @@ Salin `.env.example` → `apps/web/.env.local` (jangan pernah commit `.env`/`.en
 
 ```bash
 cd apps/web
-cp ../../.env.example .env.local        # isi NEXT_PUBLIC_STOK_MODE=live; kunci lain opsional
+cp ../../.env.example .env.local
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # tempel hasilnya ke AUTH_SECRET= di .env.local
 bun install
-bun run seed -- --reset                 # data/seed/*, services/supplier-hub/catalog.json, DB PGlite lokal
+bun run seed -- --reset --end-date=2026-12-29   # DB PGlite lokal; tanggal ini menghasilkan angka di bagian 7
 bun run check                           # tsc --noEmit
-bun run test                            # 50 tes Vitest
+bun run test                            # 81 tes Vitest
 bun run dev                             # http://localhost:3000
 ```
 
 Buka `http://localhost:3000/preview` → **Coba Demo** → login otomatis sebagai akun demo → dashboard.
-Produksi lokal: `bun run build && bun run start -- -p 3187`, lalu di terminal lain `node scripts/smoke.mjs` (smoke test HTTP end-to-end).
+
+Seed boleh dilewati karena data dibuat otomatis saat aplikasi pertama dibuka, tetapi tanggalnya mengikuti hari itu sehingga total PO bisa berbeda dari bagian 7. Seed juga menulis ulang file di `data/seed` dan `catalog.json`; jalankan `git restore ../../data/seed ../../services/supplier-hub/catalog.json` agar perubahannya tidak ikut ter-commit.
+
+Smoke test HTTP end-to-end: matikan server, ulangi perintah seed di atas, jalankan `bun run dev -p 3187`, lalu `node scripts/smoke.mjs` di terminal lain.
+
+Produksi lokal (`bun run build`, lalu `bun run start -- -p 3187`) butuh tambahan di `.env.local`: `ALLOW_DEMO_LOGIN=1` untuk tombol demo, serta `SUPPLIER_HUB_URL` dan `SUPPLIER_HUB_API_KEY` dari Supplier Hub yang sedang berjalan (langkahnya di bawah). Tanpa Supplier Hub, dasbor gagal dengan error 500.
 
 ### Netlify + Supabase (produksi)
 
