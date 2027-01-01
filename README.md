@@ -99,13 +99,13 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # tem
 bun install
 bun run seed -- --reset --end-date=2026-12-29   # DB PGlite lokal; tanggal ini menghasilkan angka di bagian 7
 bun run check                           # tsc --noEmit
-bun run test                            # 81 tes Vitest
+bun run test                            # 87 tes Vitest
 bun run dev                             # http://localhost:3000
 ```
 
 Buka `http://localhost:3000/preview` → **Coba Demo** → login otomatis sebagai akun demo → dashboard.
 
-Seed boleh dilewati karena data dibuat otomatis saat aplikasi pertama dibuka, tetapi tanggalnya mengikuti hari itu sehingga total PO bisa berbeda dari bagian 7. Seed juga menulis ulang file di `data/seed` dan `catalog.json`; jalankan `git restore ../../data/seed ../../services/supplier-hub/catalog.json` agar perubahannya tidak ikut ter-commit.
+Seed boleh dilewati karena data yang sama dibuat otomatis saat aplikasi pertama dibuka. Tanggal akhirnya dikunci di 2026-12-29; `--end-date` lain mengubah total PO dan isi `data/seed`, jadi setelahnya jalankan `git restore ../../data/seed ../../services/supplier-hub/catalog.json` agar perubahannya tidak ikut ter-commit.
 
 Smoke test HTTP end-to-end: matikan server, ulangi perintah seed di atas, jalankan `bun run dev -p 3187`, lalu `node scripts/smoke.mjs` di terminal lain.
 

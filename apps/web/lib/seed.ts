@@ -1,10 +1,11 @@
-import crypto from "node:crypto";
 import type { Db } from "./db";
 import { hashPassword } from "./auth";
 import { demoCredentials, supabaseAuthConfigured } from "./config";
 
 export const DEMO_OWNER_ID = "00000000-0000-4000-8000-000000000001";
 export const SEED = 42;
+/** Tanggal akhir penjualan yang dikunci: angka di tes, dokumen, dan demo dihitung dari tanggal ini. */
+export const SEED_END_DATE = "2026-12-29";
 
 export type Supplier = { id: string; name: string };
 
@@ -249,7 +250,7 @@ export function buildSeed(opts: { seed?: number; endDate: string }): SeedData {
     else coverDays = lead + 9 + rand() * 3;
     const position = Math.max(0, Math.round(mu28 * coverDays));
     products.push({
-      id: crypto.randomUUID(),
+      id: `00000000-0000-4000-8001-${String(specIndex + 1).padStart(12, "0")}`,
       sku: spec.sku,
       name: spec.name,
       category: spec.category,
@@ -292,19 +293,14 @@ export async function seedDatabase(
   const email = (opts.email ?? demoCredentials().email).toLowerCase();
   const password = opts.password ?? demoCredentials().password;
 
-  await db.tx(async (q) => {
+  const insertedSales = await db.tx(async (q) => {
     if (opts.reset) {
-      // audit_logs tidak boleh ikut terhapus (audit AAI010-1): lepaskan referensi run lalu
-      // hapus data anak→induk tanpa TRUNCATE ... CASCADE yang ikut mengosongkan audit.
-      await q.query("update audit_logs set run_id = null where run_id is not null");
-      await q.query("delete from po_dispatches");
-      await q.query("delete from purchase_order_items");
-      await q.query("delete from purchase_orders");
-      await q.query("delete from agent_steps");
-      await q.query("delete from agent_runs");
-      await q.query("delete from sales");
-      await q.query("delete from products");
-      if (!supabaseAuthConfigured()) await q.query("delete from local_users");
+      // Hanya milik ownerId: basis data bisa dipakai toko lain.
+      // audit_logs tidak boleh ikut terhapus (audit AAI010-1): lepaskan referensi run dulu, karena
+      // menghapus agent_runs ikut menghapus langkah, PO, item, dan dispatch lewat cascade.
+      await q.query("update audit_logs set run_id = null where owner_id = $1 and run_id is not null", [ownerId]);
+      await q.query("delete from agent_runs where owner_id = $1", [ownerId]);
+      await q.query("delete from products where owner_id = $1", [ownerId]); // cascade ke sales
     }
     await q.query(
       `insert into profiles (id, name, store_name, email) values ($1,$2,$3,$4)
@@ -320,19 +316,28 @@ export async function seedDatabase(
     }
     const productIdBySku = new Map<string, string>();
     for (const p of data.products) {
-      productIdBySku.set(p.sku, p.id);
-      await q.query(
-        `insert into products (id, owner_id, sku, name, category, pack_size, on_hand, on_order, unit_cost_idr, lead_time_days, active)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true)
+      // id dari basis data, bukan p.id: produk yang sudah ada mempertahankan id lamanya.
+      const saved = await q.query(
+        `insert into products (owner_id, sku, name, category, pack_size, on_hand, on_order, unit_cost_idr, lead_time_days, active)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,true)
          on conflict (owner_id, sku) do update set name = excluded.name, category = excluded.category,
            pack_size = excluded.pack_size, on_hand = excluded.on_hand, on_order = excluded.on_order,
-           unit_cost_idr = excluded.unit_cost_idr, lead_time_days = excluded.lead_time_days, active = true`,
-        [p.id, ownerId, p.sku, p.name, p.category, p.pack_size, p.on_hand, p.on_order, p.unit_cost_idr, p.lead_time_days],
+           unit_cost_idr = excluded.unit_cost_idr, lead_time_days = excluded.lead_time_days, active = true
+         returning id`,
+        [ownerId, p.sku, p.name, p.category, p.pack_size, p.on_hand, p.on_order, p.unit_cost_idr, p.lead_time_days],
       );
+      productIdBySku.set(p.sku, saved.rows[0].id);
     }
+    // Lewati (SKU, tanggal) yang sudah terisi agar seed ulang tanpa reset tidak menggandakan penjualan.
+    const existing = await q.query(
+      "select distinct product_id, to_char(sold_at, 'YYYY-MM-DD') as sold_at from sales where owner_id = $1",
+      [ownerId],
+    );
+    const filled = new Set(existing.rows.map((r) => `${r.product_id}|${r.sold_at}`));
+    const sales = data.sales.filter((s) => !filled.has(`${productIdBySku.get(s.sku)}|${s.sold_at}`));
     const chunkSize = 400;
-    for (let i = 0; i < data.sales.length; i += chunkSize) {
-      const chunk = data.sales.slice(i, i + chunkSize);
+    for (let i = 0; i < sales.length; i += chunkSize) {
+      const chunk = sales.slice(i, i + chunkSize);
       const values: string[] = [];
       const params: unknown[] = [];
       chunk.forEach((s, idx) => {
@@ -345,12 +350,13 @@ export async function seedDatabase(
         params,
       );
     }
+    return sales.length;
   });
 
   return {
     ownerId,
     products: data.products.length,
-    sales: data.sales.length,
+    sales: insertedSales,
     offers: data.catalog.offers.length,
     endDate: data.sales[data.sales.length - 1]?.sold_at ?? opts.endDate,
   };
