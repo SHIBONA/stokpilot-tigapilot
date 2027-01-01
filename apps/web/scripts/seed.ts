@@ -1,13 +1,14 @@
 /**
  * Seed StokPilot — data sintetis deterministik (SEED=42).
  * Jalankan dari apps/web: npm run seed [-- --reset] [-- --files-only] [-- --end-date=YYYY-MM-DD]
+ * Tanggal akhir bawaan = SEED_END_DATE; --reset hanya menghapus data toko demo.
  * Menulis data/seed/{products.json,sales.csv,suppliers.json} + services/supplier-hub/catalog.json
  * lalu mengisi basis data (PGlite lokal atau Postgres via DATABASE_URL).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSeed, salesToCsv, seedDatabase, DEMO_OWNER_ID, type SeedData } from "../lib/seed";
+import { buildSeed, salesToCsv, seedDatabase, DEMO_OWNER_ID, SEED_END_DATE, type SeedData } from "../lib/seed";
 import { demoCredentials, supabaseAuthConfigured } from "../lib/config";
 import { getDb, resetDbCache } from "../lib/db";
 import { createHash, scryptSync } from "node:crypto";
@@ -39,10 +40,6 @@ function buildSeedSql(data: SeedData, endDate: string): string[] {
     out.push(`insert into sales (owner_id, product_id, sold_at, qty, unit_price_idr) values ${values.join(",")};`);
   }
   return out;
-}
-
-function todayJakarta(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }
 
 function argValue(name: string): string | undefined {
@@ -79,7 +76,7 @@ async function ensureSupabaseDemoUser(email: string, password: string): Promise<
 }
 
 async function main() {
-  const endDate = argValue("end-date") || todayJakarta();
+  const endDate = argValue("end-date") || SEED_END_DATE;
   const reset = process.argv.includes("--reset");
   const filesOnly = process.argv.includes("--files-only");
 

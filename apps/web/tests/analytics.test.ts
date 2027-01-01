@@ -176,6 +176,34 @@ describe("pemilihan pemasok & optimasi anggaran", () => {
     expect(choice.offer.supplier_id).toBe("AG");
   });
 
+  it("tidak memborong stok saat kebutuhan di bawah MOQ pemasok yang tersisa", () => {
+    const termurahHampirHabis = (moqLain: number): Offer[] => [
+      { ...offers[0], moq: 1, stock_available: 5 },
+      { ...offers[1], moq: moqLain, stock_available: 5000 },
+    ];
+    // butuh 13: naik ke MOQ 24 lebih dekat daripada hanya dapat 5
+    expect(chooseOffer(termurahHampirHabis(24), 13, 1)).toMatchObject({ qty: 24, partial: false, offer: { supplier_id: "AG" } });
+    // MOQ 1000 terlalu jauh dari 13 → ambil sisa stok pemasok termurah
+    expect(chooseOffer(termurahHampirHabis(1000), 13, 1)).toMatchObject({ qty: 5, partial: true, offer: { supplier_id: "SM" } });
+  });
+
+  it("melewati pemasok yang stoknya tidak cukup untuk satu pack utuh", () => {
+    expect(chooseOffer([{ ...offers[0], moq: 10, stock_available: 11 }], 24, 12)).toBeNull();
+  });
+
+  it("qty yang naik ke MOQ pemasok dicatat pada alasan item", () => {
+    const data = seedData();
+    const map = offersMap(data);
+    const [termurah, ...lain] = [...map.BR05].sort((a, b) => a.unit_price_idr - b.unit_price_idr);
+    map.BR05 = [{ ...termurah, stock_available: 5 }, ...lain.map((o) => ({ ...o, moq: 24 }))];
+    const plan = computeRestockPlan({ products: data.products, sales: data.sales, offers: map, budgetIdr: 10_000_000, asOf: END });
+    expect(plan.items.find((i) => i.sku === "BR05")!.qty).toBe(13);
+    const beras = selectSuppliersWithinBudget(plan.items, map, 10_000_000).selected.find((i) => i.sku === "BR05")!;
+    expect(beras.qty).toBe(24);
+    expect(beras.partial).toBe(false);
+    expect(beras.rationale).toContain("Qty dinaikkan dari 13");
+  });
+
   it("total aktual hasil pemilihan selalu ≤ anggaran (re-validasi harga katalog)", () => {
     const data = seedData();
     const map = offersMap(data);

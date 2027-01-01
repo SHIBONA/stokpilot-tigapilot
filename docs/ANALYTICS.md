@@ -29,7 +29,7 @@ Dokumen ini mencatat rumus, asumsi, dan interpretasi yang dipakai kode. **PIC pa
 Untuk tiap item, urut kandidat berdasarkan `unit_price_idr`, lalu `lead_time_days`:
 
 1. Pilih penawaran **termurah** yang memenuhi `qty ≥ MOQ` dan `stock_available ≥ qty`.
-2. Bila tidak ada: ambil penawaran dengan `stock_available` terbesar yang memenuhi `MOQ`; qty diturunkan ke kelipatan `pack_size` terbesar yang masih ≤ stok (dan ≥ MOQ), lalu pilih penawaran termurah yang memenuhi qty baru. Item ditandai **parsial**.
+2. Bila tidak ada: untuk tiap pemasok, hitung qty terdekat ke kebutuhan yang sanggup dipenuhinya (kelipatan `pack_size`, ≥ MOQ, ≤ stok), lalu pilih yang rasionya paling dekat ke kebutuhan; bila seri, yang termurah. Qty di bawah kebutuhan ditandai **parsial**; qty yang naik ke MOQ dicatat pada alasan item. Contoh: butuh 13, pemasok termurah tersisa 5 dan pemasok lain MOQ 24 → 24; bila MOQ-nya 1.000 → 5 (parsial).
 3. Total belanja aktual dicek terhadap sisa anggaran. Bila melebihi, qty diturunkan per kelipatan `pack_size` sampai batas minimum (`ceil(MOQ/pack) × pack`). Bila tetap tidak cukup, item dilewati dengan alasan.
 4. Harga yang dipakai pada PO selalu harga katalog Supplier Hub saat tool `create_draft_purchase_orders` dipanggil (bukan harga estimasi/teks LLM).
 

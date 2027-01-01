@@ -41,7 +41,8 @@ export function sortOffers(offers: Offer[]): Offer[] {
 /**
  * Pilih penawaran untuk satu item:
  * 1) termurah yang memenuhi qty ≥ MOQ dan stok ≥ qty;
- * 2) bila tidak ada, kurangi qty ke stok tersedia terbesar yang memenuhi MOQ (tanda parsial).
+ * 2) bila tidak ada, tiap pemasok dihitung qty terdekat yang sanggup dipenuhinya (kelipatan pack, antara
+ *    MOQ dan stok), lalu diambil yang rasionya paling dekat ke kebutuhan; seri → termurah.
  */
 export function chooseOffer(
   offers: Offer[],
@@ -52,19 +53,16 @@ export function chooseOffer(
   const full = sorted.find((o) => desiredQty >= o.moq && o.stock_available >= desiredQty);
   if (full) return { offer: full, qty: desiredQty, partial: false };
 
-  const candidates = offers.filter((o) => o.stock_available >= o.moq && o.stock_available > 0);
-  if (candidates.length === 0) return null;
-  const best = [...candidates].sort(
-    (a, b) =>
-      b.stock_available - a.stock_available ||
-      a.unit_price_idr - b.unit_price_idr ||
-      a.supplier_id.localeCompare(b.supplier_id),
-  )[0];
-  let qty = Math.floor(best.stock_available / Math.max(1, packSize)) * Math.max(1, packSize);
-  if (qty < best.moq) qty = best.moq;
-  if (qty > best.stock_available || qty <= 0) return null;
-  const offer = sortOffers(offers).find((o) => qty >= o.moq && o.stock_available >= qty) ?? best;
-  return { offer, qty, partial: qty < desiredQty };
+  const pack = Math.max(1, packSize);
+  const distance = (qty: number) => Math.max(qty / desiredQty, desiredQty / qty);
+  const best = sorted
+    .map((offer) => {
+      const maxQty = Math.floor(offer.stock_available / pack) * pack;
+      return { offer, qty: Math.min(Math.max(desiredQty, roundUpToPack(offer.moq, pack)), maxQty) };
+    })
+    .filter(({ offer, qty }) => qty > 0 && qty >= offer.moq)
+    .sort((a, b) => distance(a.qty) - distance(b.qty))[0];
+  return best ? { ...best, partial: best.qty < desiredQty } : null;
 }
 
 /** Pilih pemasok untuk semua item lalu pastikan total belanja ≤ anggaran. */
@@ -108,6 +106,7 @@ export function selectSuppliersWithinBudget(
     }
     const notes: string[] = [];
     if (choice.partial) notes.push("Parsial: stok pemasok terbatas.");
+    if (qty > item.qty) notes.push(`Qty dinaikkan dari ${item.qty} ke minimal order pemasok.`);
     if (budgetReduced) notes.push("Qty dikurangi agar sesuai anggaran.");
     const rationale = notes.length ? `${item.rationale} ${notes.join(" ")}` : item.rationale;
     selected.push({

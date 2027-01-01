@@ -3,10 +3,9 @@ import { getDb } from "./db";
 import { defaultSupplierClient } from "./agent/suppliers";
 import { MergedSupplierClient } from "./agent/manual-suppliers";
 import { defaultMailer } from "./agent/email";
-import { todayJakarta } from "./agent/repo";
 import type { AgentContext } from "./agent/state";
 import { demoCredentials } from "./config";
-import { seedDatabase } from "./seed";
+import { SEED_END_DATE, seedDatabase } from "./seed";
 
 const g = globalThis as unknown as { __stokpilotSeedPromise?: Promise<void> };
 
@@ -28,7 +27,7 @@ export async function getReadyDb(): Promise<Db> {
       if (Number(res.rows[0]?.count ?? 0) === 0) {
         const creds = demoCredentials();
         await seedDatabase(db, {
-          endDate: todayJakarta(),
+          endDate: SEED_END_DATE,
           email: creds.email,
           password: creds.password,
           reset: false,

@@ -177,10 +177,6 @@ export async function loadSalesWindow(
   };
 }
 
-export function todayJakarta(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
-}
-
 export async function nextStepIndex(q: Queryable, runId: string): Promise<number> {
   const result = await q.query(
     "select coalesce(max(idx), 0) + 1 as next_idx from agent_steps where run_id = $1",
