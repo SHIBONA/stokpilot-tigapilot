@@ -13,6 +13,7 @@
     "test": "vitest run",
     "seed": "bun scripts/seed.ts",
     "smoke": "node scripts/smoke.mjs",
+    "backtest": "bun ../../evals/backtest.ts",
     "offline": "node offline.mjs"
   },
   "dependencies": {

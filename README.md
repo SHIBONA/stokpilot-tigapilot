@@ -99,7 +99,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # tem
 bun install
 bun run seed -- --reset --end-date=2026-12-29   # DB PGlite lokal; tanggal ini menghasilkan angka di bagian 7
 bun run check                           # tsc --noEmit
-bun run test                            # 87 tes Vitest
+bun run test                            # 91 tes Vitest
 bun run dev                             # http://localhost:3000
 ```
 
