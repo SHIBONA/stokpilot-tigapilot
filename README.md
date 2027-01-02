@@ -21,7 +21,7 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 - **8 tool nyata** (argumen divalidasi Zod, dieksekusi server): `get_inventory_status`, `get_sales_history`, `compute_restock_plan`, `search_supplier_offers`, `create_draft_purchase_orders`, `dispatch_purchase_order`, `update_inventory_pipeline`, `generate_restock_report`.
 - **Approval Center (human-in-the-loop)** — kartu per PO draf: pemasok, item, qty, harga satuan, subtotal, alasan, bilah anggaran; **Setujui Semua / Ubah (qty & pemasok) / Tolak (wajib alasan → agen merevisi)**. Tidak ada jalur pengiriman sebelum disetujui: `dispatch_purchase_order` menolak `APPROVAL_REQUIRED` bila status belum `APPROVED` atau `approval_token` tidak cocok.
 - **Eksekusi nyata setelah persetujuan** — PO dikirim ke Supplier Hub (nomor konfirmasi, idempoten per `po_id`), email PO via Resend (+ Discord webhook opsional), `on_order` bertambah, laporan **CSV/PDF** dari basis data, audit log `AGENT`/`HUMAN`/`SYSTEM` yang *append-only*.
-- **LLM dengan cadangan otomatis.** Server memakai penyedia yang kuncinya terisi, dengan urutan Gemini, Groq, CipRouter, lalu Harouter. Bila penyedia pertama gagal dua kali berturut-turut, server mencoba penyedia berikutnya. Model yang dipakai versi online ada di bagian 6. Tanpa kunci LLM, agen berjalan dalam **mode deterministik**.
+- **LLM Gemini 3.5 Flash Lite via endpoint OpenAI-compatible.** Di produksi provider `gemini` memanggil `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` (Bearer `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`) dengan *tool calling* dan JSON mode; bila `GEMINI_BASE_URL` kosong, provider memakai SDK `@google/genai`. Kode tetap mendukung urutan cadangan Groq → CipRouter → Harouter bila kuncinya diisi. Tanpa kunci LLM, agen berjalan dalam **mode deterministik**.
 - **UI responsif** 1280×720 & 390×844: `/preview` publik, `/login`, `/dashboard`, `/runs/[id]`, `/history` (filter status + log audit).
 
 ## 2. Tech Stack
@@ -30,9 +30,10 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 | :--- | :--- | :--- |
 | Next.js / React / TypeScript | 15.5.31 / 19.3.1 / 5.9.3 | UI + Route Handlers API (App Router) |
 | Zod | 3.25.76 | Validasi argumen tool & skema |
-| `@google/genai` | 3.12.0 | Gemini native function calling |
-| Groq API (Llama 3.3 70B) | — | LLM cadangan (kompatibel OpenAI, via `fetch`) |
-| CipRouter, Harouter | layanan | Gateway LLM untuk versi online (kompatibel OpenAI, via `fetch`) |
+| Gemini API (OpenAI-compatible) | `gemini-3.5-flash-lite` | LLM produksi: `chat/completions` + *tool calling* via `fetch` |
+| `@google/genai` | 3.12.0 | Gemini native function calling (dipakai bila `GEMINI_BASE_URL` kosong) |
+| Groq API (Llama 3.3 70B) | — | LLM cadangan opsional (kompatibel OpenAI, via `fetch`; tidak diset di produksi) |
+| CipRouter, Harouter | layanan | Gateway LLM opsional (didukung kode; tidak dikonfigurasi di produksi saat ini) |
 | PostgreSQL (Supabase) / `pg` / PGlite | `pg` 8.23.1 / PGlite 0.6.4 | DB produksi + RLS / DB lokal Postgres WASM |
 | `pdf-lib` | 1.17.1 | Laporan PDF |
 | Fontsource Public Sans / Bricolage Grotesque / IBM Plex Mono / Libre Barcode 39 | 6.0.1 / 6.0.2 / 6.0.1 / 6.0.1 | Tipografi lokal |
@@ -47,7 +48,7 @@ Tailwind CSS, shadcn/ui, Recharts, dan Lucide **tidak dipakai**; UI memakai CSS 
 
 - **Bun 1.4.4** (lockfile `bun.lock` disertakan) + **Node.js 22+** (diuji 22.19; Next.js tetap memakai runtime Node) — panduan menyarankan Node 20+. Perintah `bun run <skrip>` setara `npm run <skrip>`.
 - **Python 3.11/3.12** untuk `services/supplier-hub` (Docker memakai `python:3.12-slim`).
-- Akun/kunci opsional untuk produksi: Supabase (URL + anon key + service role + `DATABASE_URL`), satu kunci LLM (Gemini, Groq, CipRouter, atau Harouter), Resend + inbox sandbox, Discord webhook, Netlify (hosting; Supplier Hub sudah berupa Netlify Function).
+- Akun/kunci opsional untuk produksi: Supabase (URL + anon key + service role + `DATABASE_URL`), satu kunci LLM (Gemini — native atau endpoint OpenAI-compatible lewat `GEMINI_BASE_URL` —, Groq, CipRouter, atau Harouter), Resend + inbox sandbox, Discord webhook, Netlify (hosting; Supplier Hub sudah berupa Netlify Function).
 - Untuk lokal, hanya `AUTH_SECRET` yang wajib diisi (cara membuatnya ada di bagian 6). Tanpa kunci layanan luar, aplikasi tetap berjalan penuh: PGlite + seed otomatis, mode deterministik, katalog tertanam, email simulasi bertanda `sim-email-*`.
 
 ## 4. Struktur Repositori
@@ -84,9 +85,10 @@ Salin `.env.example` → `apps/web/.env.local` (jangan pernah commit `.env`/`.en
 | `ALLOW_DEMO_APPROVE` | lokal | `1` = sesi dari tombol demo boleh menyetujui PO. Bila kosong, persetujuan ditolak (403) dan harus lewat login email. Kosongkan di produksi |
 | `ALLOW_DEMO_LOGIN` | opsional | `1` = tombol demo aktif di mode produksi. Di `bun run dev` tombol ini aktif kecuali diisi `0` |
 | `AGENT_MODE` | tidak | `auto` (default; LLM bila ada API key) \| `llm` \| `deterministic` |
-| `GEMINI_API_KEY`, `GROQ_API_KEY` | untuk LLM | Gemini dicoba pertama, lalu Groq. Modelnya bisa diganti lewat `GEMINI_MODEL` (default `gemini-2.5-flash`) dan `GROQ_MODEL` (default `llama-3.3-70b-versatile`) |
-| `CIPROUTER_API_KEY`, `CIPROUTER_BASE_URL`, `CIPROUTER_MODEL`, `CIPROUTER_FALLBACK_MODEL` | opsional | Gateway CipRouter (default `https://ciprouter.com/v1`), provider `ciprouter` + `ciprouter-fallback` |
-| `HAROUTER_API_KEY`, `HAROUTER_BASE_URL`, `HAROUTER_MODELS` | opsional | Gateway Harouter (default `https://api.harouter.my.id/v1`); tiap model di `HAROUTER_MODELS` (dipisah koma; default 22 model aktif) jadi provider terpisah `harouter:<model>` |
+| `GEMINI_API_KEY`, `GEMINI_BASE_URL`, `GEMINI_MODEL` | untuk LLM | Gemini dicoba pertama. Bila `GEMINI_BASE_URL` diisi (mis. `https://generativelanguage.googleapis.com/v1beta/openai`), provider `gemini` memakai endpoint OpenAI-compatible (`chat/completions` + Bearer key, *tool calling* + JSON mode); bila kosong, memakai SDK `@google/genai`. `GEMINI_MODEL` default `gemini-2.5-flash`; produksi memakai `gemini-3.5-flash-lite` |
+| `GROQ_API_KEY`, `GROQ_MODEL` | opsional | Groq Llama 3.3 70B, cadangan bila Gemini gagal (default `llama-3.3-70b-versatile`; tidak diset di produksi saat ini) |
+| `CIPROUTER_API_KEY`, `CIPROUTER_BASE_URL`, `CIPROUTER_MODEL`, `CIPROUTER_FALLBACK_MODEL` | opsional | Gateway CipRouter (default `https://ciprouter.com/v1`), provider `ciprouter` + `ciprouter-fallback`; tidak diset di produksi saat ini |
+| `HAROUTER_API_KEY`, `HAROUTER_BASE_URL`, `HAROUTER_MODELS` | opsional | Gateway Harouter (default `https://api.harouter.my.id/v1`); tiap model di `HAROUTER_MODELS` (dipisah koma; default 22 model aktif) jadi provider terpisah `harouter:<model>`; tidak diset di produksi saat ini |
 | `SUPPLIER_HUB_URL`, `SUPPLIER_HUB_API_KEY` | produksi | Layanan Supplier Hub; bila URL kosong → katalog tertanam `services/supplier-hub/catalog.json` |
 | `RESEND_API_KEY`, `PO_FROM_EMAIL`, `PO_SANDBOX_INBOX` | untuk email nyata | Email PO via Resend; bila kosong → simulasi `sim-email-*` |
 | `DISCORD_WEBHOOK_URL` | opsional | Notifikasi dispatch tambahan |
@@ -104,7 +106,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # tem
 bun install
 bun run seed -- --reset --end-date=2026-12-29   # DB PGlite lokal; tanggal ini menghasilkan angka di bagian 7
 bun run check                           # tsc --noEmit
-bun run test                            # 92 tes Vitest
+bun run test                            # 93 tes Vitest
 bun run dev                             # http://localhost:3000
 ```
 
@@ -120,10 +122,10 @@ Produksi lokal (`bun run build`, lalu `bun run start -- -p 3187`) butuh tambahan
 
 - Site: **https://stokpilot-tigapilot.netlify.app** (`stokpilot-tigapilot`). `apps/web/netlify.toml` memakai `bun run build`, `NODE_VERSION=22`, `BUN_VERSION=1.4.4`; Netlify mendeteksi `bun.lock` lalu menjalankan `bun install`.
 - Database: Postgres **Supabase** (proyek `stokpilot`, ref `hyvzohwenvkyftfueemx`, region `ap-southeast-1`) lewat env `DATABASE_URL` di Netlify; migrasi `supabase/migrations/0001_schema.sql` + `0002_rls.sql` sudah diterapkan (11 tabel, RLS aktif semua). Isi data: `NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… DATABASE_URL=… bun run seed` (`seed.ts` membuat akun demo via Admin API Supabase + seed 48 SKU). `AUTH_SECRET` + `NEXT_PUBLIC_SUPABASE_*` dipakai untuk verifikasi login (Auth Supabase).
-- Env produksi: `AGENT_MODE=llm`, `CIPROUTER_API_KEY` + `CIPROUTER_MODEL` + `CIPROUTER_FALLBACK_MODEL`, `HAROUTER_API_KEY` + `HAROUTER_MODELS` (dimulai dari `Mercury-3`), `RESEND_API_KEY`, `PO_SANDBOX_INBOX`, `AUTH_SECRET`, `DATABASE_URL`, `STOKPILOT_AUTOSEED=0`, `NEXT_PUBLIC_STOK_MODE=live`, `SUPPLIER_HUB_URL` publik. Kunci tidak pernah di-commit.
-- Batas Netlify: fungsi sinkron maks **30 detik** → `lib/agent/llm.ts` memakai timeout 10–12 dtk per panggilan, anggaran fallback 25 dtk, dan `HAROUTER_MODELS` diurutkan dari model tercepat (Mercury-3, sensenova-6.8-flash, beam-1.0-contributor, solar-mini-4.5).
-- Supplier Hub **permanen di Netlify Function** (`apps/web/netlify/functions/supplier-hub.mts` + `apps/web/lib/supplier-hub/handler.ts`, port kontrak FastAPI yang sama): `https://stokpilot-tigapilot.netlify.app/supplier-hub` (`/health`, `/v1/offers`, `/v1/orders`, header `X-API-Key` = `SUPPLIER_HUB_API_KEY`). Layanan FastAPI `services/supplier-hub` tetap ada untuk lokal/Docker; Cloudflare quick tunnel tidak dipakai lagi. Deploy ulang: `cd apps/web && netlify deploy --build --prod`.
-- LLM di Netlify: `CIPROUTER_MODEL=solar-mini-4-5` → `qwen-3.8-27b` → Harouter `Mercury-3` (CipRouter `gemini-3.8-flash` ditolak 403 upstream dengan key ini; `auto` terlalu lambat). Pada uji 29 Desember 2026, CipRouter gagal (403, 429, atau timeout) sehingga yang menjawab adalah `Mercury-3`. Penyedia yang dipakai tiap run tercatat di `agent_runs.provider`.
+- Env produksi (hanya Gemini yang aktif): `AGENT_MODE=llm`, `GEMINI_API_KEY`, `GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `RESEND_API_KEY`, `PO_SANDBOX_INBOX`, `DISCORD_WEBHOOK_URL`, `AUTH_SECRET`, `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` + `SUPABASE_SERVICE_ROLE_KEY`, `DEMO_EMAIL`, `DEMO_PASSWORD`, `ALLOW_DEMO_LOGIN=1`, `STOKPILOT_AUTOSEED=0`, `NEXT_PUBLIC_STOK_MODE=live`, `SUPPLIER_HUB_URL` + `SUPPLIER_HUB_API_KEY`, `FALLBACK_BUDGET_MS=25000`. `GROQ_API_KEY`, `CIPROUTER_API_KEY`, dan `HAROUTER_API_KEY` tidak diset sehingga tidak ada penyedia cadangan. Kunci tidak pernah di-commit.
+- Batas Netlify: fungsi sinkron maks **30 detik** → `lib/agent/llm.ts` memakai timeout 10 dtk per panggilan Gemini (timeout provider OpenAI-compatible dipotong sesuai sisa anggaran `FALLBACK_BUDGET_MS`, default 25 dtk).
+- Supplier Hub **permanen di Netlify Function** (`apps/web/netlify/functions/supplier-hub.mts` + `apps/web/lib/supplier-hub/handler.ts`, port kontrak FastAPI yang sama): `https://stokpilot-tigapilot.netlify.app/supplier-hub` (`/health`, `/v1/offers`, `/v1/orders`, header `X-API-Key` = `SUPPLIER_HUB_API_KEY`). Layanan FastAPI `services/supplier-hub` tetap ada untuk lokal/Docker; Cloudflare quick tunnel tidak dipakai lagi. Deploy ulang: `cd apps/web && netlify deploy --build --prod --context production` (site `stokpilot-tigapilot`; `--context production` memakai env produksi).
+- LLM di Netlify: `gemini-3.5-flash-lite` lewat endpoint OpenAI-compatible `https://generativelanguage.googleapis.com/v1beta/openai` (`GEMINI_API_KEY`, `GEMINI_BASE_URL`, `GEMINI_MODEL`); provider `gemini` memakai `chat/completions` + Bearer key + *tool calling* + JSON mode via `fetch`. Tidak ada penyedia cadangan yang dikonfigurasi. Uji live 2 Januari 2027: rencana 5 langkah lalu tool call `get_inventory_status` berhasil. Penyedia yang dipakai tiap run tercatat di `agent_runs.provider` (nilainya `gemini`).
 
 ### Supabase (produksi)
 
@@ -183,7 +185,7 @@ Agen dijalankan tiga kali per skenario dengan `gemini-3.5-flash-lite`. Skenarion
 | Rata-rata langkah per run | tanpa target (batas 12) | 3,9 |
 | Rata-rata waktu respons LLM per run | tanpa target | 4,7 detik |
 
-Versi online memakai model lain (bagian 6), jadi angka ini tidak otomatis berlaku di sana.
+Versi online kini memakai model yang sama (`gemini-3.5-flash-lite`, lewat endpoint OpenAI-compatible; bagian 6). Evaluasi dijalankan pada DB sementara dengan katalog lokal dan tanpa email, jadi angka produksi bisa sedikit berbeda.
 
 ### Backtest 14 hari
 
@@ -200,7 +202,7 @@ Stok lebih jarang habis terutama karena StokPilot memesan lebih awal, dan belanj
 Untuk mengulang kedua pengujian, jalankan dari `apps/web`:
 
 ```bash
-bun run eval 3      # butuh GEMINI_API_KEY dan GEMINI_MODEL=gemini-3.5-flash-lite; sekitar 10 menit
+bun run eval 3      # butuh GEMINI_API_KEY + GEMINI_MODEL=gemini-3.5-flash-lite (opsional GEMINI_BASE_URL); sekitar 10 menit
 bun run backtest    # tanpa kunci
 ```
 
