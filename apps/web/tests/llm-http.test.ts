@@ -119,6 +119,8 @@ describe("OpenAiCompatibleProvider (Groq/Harouter)", () => {
 describe("createDefaultProviders: CipRouter terpisah + semua model Harouter", () => {
   const keys = [
     "GEMINI_API_KEY",
+    "GEMINI_BASE_URL",
+    "GEMINI_MODEL",
     "GROQ_API_KEY",
     "CIPROUTER_API_KEY",
     "CIPROUTER_BASE_URL",
@@ -171,6 +173,17 @@ describe("createDefaultProviders: CipRouter terpisah + semua model Harouter", ()
     expect(cip.model).toBe("solar-mini-4-5");
     expect((providers[1] as any).model).toBe("qwen-3.8-27b");
     expect((providers[2] as any).baseUrl).toBe("https://api.harouter.my.id/v1");
+  });
+
+  it("GEMINI_BASE_URL diisi + provider gemini memakai endpoint OpenAI-compatible", () => {
+    process.env.GEMINI_API_KEY = "AQ.uji";
+    process.env.GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
+    process.env.GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const providers = createDefaultProviders();
+    expect(providers.map((p) => p.name)).toEqual(["gemini"]);
+    const gemini = providers[0] as any;
+    expect(gemini.baseUrl).toBe("https://generativelanguage.googleapis.com/v1beta/openai");
+    expect(gemini.model).toBe("gemini-3.5-flash-lite");
   });
 
   it("hanya CIPROUTER_API_KEY → hanya provider CipRouter", () => {

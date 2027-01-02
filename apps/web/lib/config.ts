@@ -117,6 +117,8 @@ export function llmConfig() {
     geminiKey: process.env.GEMINI_API_KEY || "",
     groqKey: process.env.GROQ_API_KEY || "",
     geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    /** Opsional: endpoint OpenAI-compatible Gemini (mis. https://generativelanguage.googleapis.com/v1beta/openai). */
+    geminiBaseUrl: (process.env.GEMINI_BASE_URL || "").replace(/\/+$/, ""),
     groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
     /** CipRouter: gateway OpenAI-compatible (satu API key untuk banyak model). */
     ciprouterKey: process.env.CIPROUTER_API_KEY || "",

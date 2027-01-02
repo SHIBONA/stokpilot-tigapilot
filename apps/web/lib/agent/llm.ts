@@ -264,7 +264,14 @@ export class OpenAiCompatibleProvider implements LlmProvider {
 export function createDefaultProviders(): LlmProvider[] {
   const cfg = llmConfig();
   const providers: LlmProvider[] = [];
-  if (cfg.geminiKey) providers.push(new GeminiProvider(cfg.geminiKey, cfg.geminiModel));
+  if (cfg.geminiKey) {
+    // GEMINI_BASE_URL diisi -> pakai endpoint OpenAI-compatible Gemini (chat/completions + tool calling).
+    providers.push(
+      cfg.geminiBaseUrl
+        ? new OpenAiCompatibleProvider("gemini", cfg.geminiKey, cfg.geminiModel, cfg.geminiBaseUrl)
+        : new GeminiProvider(cfg.geminiKey, cfg.geminiModel),
+    );
+  }
   if (cfg.groqKey) providers.push(new OpenAiCompatibleProvider("groq", cfg.groqKey, cfg.groqModel));
   if (cfg.ciprouterKey) {
     // Timeout 18 dtk: cukup untuk model cepat CipRouter, dan total 2 percobaan + cadangan
