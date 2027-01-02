@@ -18,5 +18,5 @@
 Yang masih perlu dikerjakan Mikel untuk `docs/EVAL_RESULTS.md`:
 
 - Jalankan 10 skenario di mode LLM asli (Gemini + fallback Groq) dan catat: task success x/10, pelanggaran guardrail, argumen tool valid, rata-rata langkah, latensi, token per run.
-- Backtest dampak 14 hari data sintetis (hari *stockout*, nilai *overstock* akhir, utilisasi anggaran, waktu menyusun rencana).
+- Waktu menyusun rencana manual vs StokPilot (stopwatch 3–5 penguji). Backtest 14 hari sudah selesai: `bun run backtest` dari `apps/web`, hasil di `docs/EVAL_RESULTS.md`.
 - Estimasi biaya per run & proyeksi skala.
