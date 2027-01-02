@@ -5,6 +5,7 @@ import {
   type LlmProvider,
   type PlanRequest,
 } from "../lib/agent/llm";
+import { buildDecidePrompt } from "../lib/agent/prompts";
 import { createRun, decideApproval, stepRun } from "../lib/agent/loop";
 import { executeTool } from "../lib/agent/tools";
 import { selectSuppliersWithinBudget, type OfferMap } from "../lib/analytics";
@@ -284,6 +285,16 @@ describe("validasi rencana LLM", () => {
   it("menolak rencana < 3 langkah atau JSON rusak", () => {
     expect(() => _test.parsePlanText('{"plan":["a","b"]}')).toThrow(/3–6/);
     expect(() => _test.parsePlanText("bukan json")).toThrow();
+  });
+});
+
+describe("prompt revisi setelah pemilik menolak", () => {
+  it("memberi tahu LLM bahwa draf lama sudah ditolak, hanya bila ada pesan penolakan", () => {
+    const base = { instruction: "Restock", budgetIdr: 3_000_000, plan: ["a"], iteration: 5, maxIterations: 12, observations: [] };
+    const revised = buildDecidePrompt({ ...base, humanMessages: ["Kurangi jumlah beras."] });
+    expect(revised).toContain("sudah DITOLAK pemilik");
+    expect(revised).toContain("- Kurangi jumlah beras.");
+    expect(buildDecidePrompt({ ...base, humanMessages: [] })).not.toContain("DITOLAK");
   });
 });
 

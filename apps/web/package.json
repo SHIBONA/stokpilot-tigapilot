@@ -14,6 +14,7 @@
     "seed": "bun scripts/seed.ts",
     "smoke": "node scripts/smoke.mjs",
     "backtest": "bun ../../evals/backtest.ts",
+    "eval": "bun ../../evals/run.ts",
     "offline": "node offline.mjs"
   },
   "dependencies": {
