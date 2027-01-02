@@ -1,11 +1,14 @@
 # StokPilot
 
+![Halaman depan StokPilot dengan contoh nota restock yang menunggu persetujuan pemilik](design/layar/Banner.png)
+
 **Agen AI *back-office* untuk restock warung: satu instruksi, rencana yang bisa ditinjau, eksekusi pesanan hanya setelah Anda setujui.**
 
 Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026, cabang Software Development.
 
 - Live app: **https://stokpilot-tigapilot.netlify.app** · halaman `/preview` publik (target QR poster): https://stokpilot-tigapilot.netlify.app/preview
 - Repositori: **https://github.com/SHIBONA/stokpilot-tigapilot** · Video demonstrasi: `[MENUNGGU: URL YouTube Unlisted/Drive]`
+- Hasil evaluasi: [10 skenario dengan LLM dan backtest 14 hari](#10-hasil-evaluasi)
 
 > Semua data adalah **data sintetis** (48 SKU, 8 kategori, 60 hari penjualan, 3 pemasok contoh). Supplier Hub adalah *sandbox partner API* dengan kontrak nyata (HTTP + API key) dan katalog sintetis. Pemasok langganan sendiri bisa ditambah manual di halaman **Pemasok** (mode live).
 
@@ -18,7 +21,7 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 - **8 tool nyata** (argumen divalidasi Zod, dieksekusi server): `get_inventory_status`, `get_sales_history`, `compute_restock_plan`, `search_supplier_offers`, `create_draft_purchase_orders`, `dispatch_purchase_order`, `update_inventory_pipeline`, `generate_restock_report`.
 - **Approval Center (human-in-the-loop)** — kartu per PO draf: pemasok, item, qty, harga satuan, subtotal, alasan, bilah anggaran; **Setujui Semua / Ubah (qty & pemasok) / Tolak (wajib alasan → agen merevisi)**. Tidak ada jalur pengiriman sebelum disetujui: `dispatch_purchase_order` menolak `APPROVAL_REQUIRED` bila status belum `APPROVED` atau `approval_token` tidak cocok.
 - **Eksekusi nyata setelah persetujuan** — PO dikirim ke Supplier Hub (nomor konfirmasi, idempoten per `po_id`), email PO via Resend (+ Discord webhook opsional), `on_order` bertambah, laporan **CSV/PDF** dari basis data, audit log `AGENT`/`HUMAN`/`SYSTEM` yang *append-only*.
-- **LLM utama Gemini 2.5 Flash** (`@google/genai`, *native function calling*) dengan **fallback otomatis Groq Llama 3.3 70B** setelah 2 kegagalan berturut-turut; **mode deterministik** tanpa LLM untuk pengembangan/eval.
+- **LLM dengan cadangan otomatis.** Server memakai penyedia yang kuncinya terisi, dengan urutan Gemini, Groq, CipRouter, lalu Harouter. Bila penyedia pertama gagal dua kali berturut-turut, server mencoba penyedia berikutnya. Model yang dipakai versi online ada di bagian 6. Tanpa kunci LLM, agen berjalan dalam **mode deterministik**.
 - **UI responsif** 1280×720 & 390×844: `/preview` publik, `/login`, `/dashboard`, `/runs/[id]`, `/history` (filter status + log audit).
 
 ## 2. Tech Stack
@@ -29,9 +32,10 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 | Zod | 3.25.76 | Validasi argumen tool & skema |
 | `@google/genai` | 3.12.0 | Gemini native function calling |
 | Groq API (Llama 3.3 70B) | — | LLM cadangan (kompatibel OpenAI, via `fetch`) |
+| CipRouter, Harouter | layanan | Gateway LLM untuk versi online (kompatibel OpenAI, via `fetch`) |
 | PostgreSQL (Supabase) / `pg` / PGlite | `pg` 8.23.1 / PGlite 0.6.4 | DB produksi + RLS / DB lokal Postgres WASM |
 | `pdf-lib` | 1.17.1 | Laporan PDF |
-| Fontsource Public Sans & Source Serif 4 | 6.0.1 / 6.0.2 | Tipografi lokal |
+| Fontsource Public Sans / Bricolage Grotesque / IBM Plex Mono / Libre Barcode 39 | 6.0.1 / 6.0.2 / 6.0.1 / 6.0.1 | Tipografi lokal |
 | FastAPI / Uvicorn / Pydantic | 0.170.1 / 0.58.0 / 2.14.4 | Layanan `services/supplier-hub` |
 | Vitest / esbuild | 5.1.2 / 0.28.2 | Tes & bundel (dev) |
 | Bun | 1.4.4 | Package manager & runner skrip (`bun.lock`; menggantikan npm/`package-lock.json` dan `tsx`) |
@@ -43,7 +47,7 @@ Tailwind CSS, shadcn/ui, Recharts, dan Lucide **tidak dipakai**; UI memakai CSS 
 
 - **Bun 1.4.4** (lockfile `bun.lock` disertakan) + **Node.js 22+** (diuji 22.19; Next.js tetap memakai runtime Node) — panduan menyarankan Node 20+. Perintah `bun run <skrip>` setara `npm run <skrip>`.
 - **Python 3.11/3.12** untuk `services/supplier-hub` (Docker memakai `python:3.12-slim`).
-- Akun/kunci opsional untuk produksi: Supabase (URL + anon key + service role + `DATABASE_URL`), Gemini dan/atau Groq, Resend + inbox sandbox, Discord webhook, Netlify (hosting; Supplier Hub sudah berupa Netlify Function).
+- Akun/kunci opsional untuk produksi: Supabase (URL + anon key + service role + `DATABASE_URL`), satu kunci LLM (Gemini, Groq, CipRouter, atau Harouter), Resend + inbox sandbox, Discord webhook, Netlify (hosting; Supplier Hub sudah berupa Netlify Function).
 - Untuk lokal, hanya `AUTH_SECRET` yang wajib diisi (cara membuatnya ada di bagian 6). Tanpa kunci layanan luar, aplikasi tetap berjalan penuh: PGlite + seed otomatis, mode deterministik, katalog tertanam, email simulasi bertanda `sim-email-*`.
 
 ## 4. Struktur Repositori
@@ -58,11 +62,12 @@ stokpilot/
 │  ├─ scripts/               # seed.ts, smoke.mjs
 │  └─ tests/                 # Vitest: analitik, guardrail, alur agen, fallback LLM, HTTP Supplier Hub
 ├─ services/supplier-hub/    # FastAPI + catalog.json + Dockerfile + test_main.py
-├─ supabase/migrations/      # 0001_schema.sql (10 tabel + trigger audit), 0002_rls.sql (RLS)
+├─ supabase/migrations/      # 0001_schema.sql (11 tabel + trigger audit), 0002_rls.sql (RLS)
 ├─ data/seed/                # products.json, sales.csv, suppliers.json (dihasilkan bun run seed)
+├─ evals/                    # evaluasi 10 skenario dengan LLM, backtest 14 hari
 ├─ design/                   # poster & tangkapan layar Yaris
 ├─ docs/                     # proposal B/C/D/G + referensi, orisinalitas, naskah video, pitch deck,
-│                            # STATUS.md, DECISIONS.md, ANALYTICS.md
+│                            # EVAL_RESULTS.md, STATUS.md, DECISIONS.md, ANALYTICS.md
 ├─ .env.example  LICENSE  README.md
 ```
 
@@ -79,7 +84,7 @@ Salin `.env.example` → `apps/web/.env.local` (jangan pernah commit `.env`/`.en
 | `ALLOW_DEMO_APPROVE` | lokal | `1` = sesi dari tombol demo boleh menyetujui PO. Bila kosong, persetujuan ditolak (403) dan harus lewat login email. Kosongkan di produksi |
 | `ALLOW_DEMO_LOGIN` | opsional | `1` = tombol demo aktif di mode produksi. Di `bun run dev` tombol ini aktif kecuali diisi `0` |
 | `AGENT_MODE` | tidak | `auto` (default; LLM bila ada API key) \| `llm` \| `deterministic` |
-| `GEMINI_API_KEY`, `GROQ_API_KEY` | untuk LLM | Gemini 2.5 Flash utama, Groq cadangan (`GEMINI_MODEL`, `GROQ_MODEL` opsional) |
+| `GEMINI_API_KEY`, `GROQ_API_KEY` | untuk LLM | Gemini dicoba pertama, lalu Groq. Modelnya bisa diganti lewat `GEMINI_MODEL` (default `gemini-2.5-flash`) dan `GROQ_MODEL` (default `llama-3.3-70b-versatile`) |
 | `CIPROUTER_API_KEY`, `CIPROUTER_BASE_URL`, `CIPROUTER_MODEL`, `CIPROUTER_FALLBACK_MODEL` | opsional | Gateway CipRouter (default `https://ciprouter.com/v1`), provider `ciprouter` + `ciprouter-fallback` |
 | `HAROUTER_API_KEY`, `HAROUTER_BASE_URL`, `HAROUTER_MODELS` | opsional | Gateway Harouter (default `https://api.harouter.my.id/v1`); tiap model di `HAROUTER_MODELS` (dipisah koma; default 22 model aktif) jadi provider terpisah `harouter:<model>` |
 | `SUPPLIER_HUB_URL`, `SUPPLIER_HUB_API_KEY` | produksi | Layanan Supplier Hub; bila URL kosong → katalog tertanam `services/supplier-hub/catalog.json` |
@@ -114,11 +119,11 @@ Produksi lokal (`bun run build`, lalu `bun run start -- -p 3187`) butuh tambahan
 ### Netlify + Supabase (produksi)
 
 - Site: **https://stokpilot-tigapilot.netlify.app** (`stokpilot-tigapilot`). `apps/web/netlify.toml` memakai `bun run build`, `NODE_VERSION=22`, `BUN_VERSION=1.4.4`; Netlify mendeteksi `bun.lock` lalu menjalankan `bun install`.
-- Database: Postgres **Supabase** (proyek `stokpilot`, ref `hyvzohwenvkyftfueemx`, region `ap-southeast-1`) lewat env `DATABASE_URL` di Netlify; migrasi `supabase/migrations/0001_schema.sql` + `0002_rls.sql` sudah diterapkan (9 tabel, RLS aktif semua). Isi data: `NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… DATABASE_URL=… bun run seed` (`seed.ts` membuat akun demo via Admin API Supabase + seed 48 SKU). `AUTH_SECRET` + `NEXT_PUBLIC_SUPABASE_*` dipakai untuk verifikasi login (Auth Supabase).
-- Env produksi: `AGENT_MODE=llm`, `HAROUTER_API_KEY` + `HAROUTER_MODELS` (dimulai dari `Mercury-3`), `RESEND_API_KEY`, `PO_SANDBOX_INBOX`, `AUTH_SECRET`, `DATABASE_URL`, `STOKPILOT_AUTOSEED=0`, `NEXT_PUBLIC_STOK_MODE=live`, `SUPPLIER_HUB_URL` publik. Kunci tidak pernah di-commit.
-- Batas Netlify: fungsi sinkron maks **30 detik** → `lib/agent/llm.ts` memakai timeout 10–12 dtk per panggilan, anggaran fallback 25 dtk, dan `HAROUTER_MODELS` diurutkan dari model tercepat (Mercury-3, sensenova-6.8-flash, beam-1.0-contributor, solar-mini-4.5). Di Netlify, `CIPROUTER_API_KEY` tidak diset (CipRouter dicoba paling awal dan lebih lambat).
+- Database: Postgres **Supabase** (proyek `stokpilot`, ref `hyvzohwenvkyftfueemx`, region `ap-southeast-1`) lewat env `DATABASE_URL` di Netlify; migrasi `supabase/migrations/0001_schema.sql` + `0002_rls.sql` sudah diterapkan (11 tabel, RLS aktif semua). Isi data: `NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… DATABASE_URL=… bun run seed` (`seed.ts` membuat akun demo via Admin API Supabase + seed 48 SKU). `AUTH_SECRET` + `NEXT_PUBLIC_SUPABASE_*` dipakai untuk verifikasi login (Auth Supabase).
+- Env produksi: `AGENT_MODE=llm`, `CIPROUTER_API_KEY` + `CIPROUTER_MODEL` + `CIPROUTER_FALLBACK_MODEL`, `HAROUTER_API_KEY` + `HAROUTER_MODELS` (dimulai dari `Mercury-3`), `RESEND_API_KEY`, `PO_SANDBOX_INBOX`, `AUTH_SECRET`, `DATABASE_URL`, `STOKPILOT_AUTOSEED=0`, `NEXT_PUBLIC_STOK_MODE=live`, `SUPPLIER_HUB_URL` publik. Kunci tidak pernah di-commit.
+- Batas Netlify: fungsi sinkron maks **30 detik** → `lib/agent/llm.ts` memakai timeout 10–12 dtk per panggilan, anggaran fallback 25 dtk, dan `HAROUTER_MODELS` diurutkan dari model tercepat (Mercury-3, sensenova-6.8-flash, beam-1.0-contributor, solar-mini-4.5).
 - Supplier Hub **permanen di Netlify Function** (`apps/web/netlify/functions/supplier-hub.mts` + `apps/web/lib/supplier-hub/handler.ts`, port kontrak FastAPI yang sama): `https://stokpilot-tigapilot.netlify.app/supplier-hub` (`/health`, `/v1/offers`, `/v1/orders`, header `X-API-Key` = `SUPPLIER_HUB_API_KEY`). Layanan FastAPI `services/supplier-hub` tetap ada untuk lokal/Docker; Cloudflare quick tunnel tidak dipakai lagi. Deploy ulang: `cd apps/web && netlify deploy --build --prod`.
-- LLM di Netlify: `CIPROUTER_MODEL=solar-mini-4-5` → `qwen-3.8-27b` → Harouter `Mercury-3` (CipRouter `gemini-3.8-flash` ditolak 403 upstream dengan key ini; `auto` terlalu lambat). Di serverless CipRouter bisa gagal cepat lalu otomatis fallback ke Harouter (tercatat di `agent_runs.provider`).
+- LLM di Netlify: `CIPROUTER_MODEL=solar-mini-4-5` → `qwen-3.8-27b` → Harouter `Mercury-3` (CipRouter `gemini-3.8-flash` ditolak 403 upstream dengan key ini; `auto` terlalu lambat). Pada uji 29 Desember 2026, CipRouter gagal (403, 429, atau timeout) sehingga yang menjawab adalah `Mercury-3`. Penyedia yang dipakai tiap run tercatat di `agent_runs.provider`.
 
 ### Supabase (produksi)
 
@@ -160,8 +165,45 @@ Ubah `DEMO_EMAIL`/`DEMO_PASSWORD` sebelum deploy produksi lalu jalankan `bun run
 
 ## 9. Lisensi & Ucapan Terima Kasih
 
-Kode StokPilot dirilis di bawah **MIT License** (`LICENSE`). Dependensi pihak ketiga: Next.js, React, Zod, pg, pdf-lib, Vitest, esbuild, Bun (MIT); TypeScript, PGlite, `@google/genai` (Apache-2.0); Font Public Sans & Source Serif 4 (SIL OFL 1.1); FastAPI, Pydantic (MIT); Uvicorn (BSD-3-Clause); Supabase (Apache-2.0). Terima kasih kepada Google DeepMind/Google AI (Gemini API), Groq, Supabase, Netlify, Resend, dan GDGOC IPB University.
+Kode StokPilot dirilis di bawah **MIT License** (`LICENSE`). Dependensi pihak ketiga: Next.js, React, Zod, pg, pdf-lib, Vitest, esbuild, Bun (MIT); TypeScript, PGlite, `@google/genai` (Apache-2.0); Font Public Sans, Bricolage Grotesque, IBM Plex Mono, Libre Barcode 39 & Source Serif 4 (SIL OFL 1.1); FastAPI, Pydantic (MIT); Uvicorn (BSD-3-Clause); Supabase (Apache-2.0). Terima kasih kepada Google DeepMind/Google AI (Gemini API), Groq, CipRouter, Harouter, Supabase, Netlify, Resend, dan GDGOC IPB University.
+
+## 10. Hasil Evaluasi
+
+Kedua pengujian memakai data sintetis. Syarat lulus dan target ditulis sebelum hasil pertama keluar. Rincian per skenario, aturan simulasi, dan keterbatasannya ada di [`docs/EVAL_RESULTS.md`](docs/EVAL_RESULTS.md).
+
+### 10 skenario dengan LLM
+
+Agen dijalankan tiga kali per skenario dengan `gemini-3.5-flash-lite`. Skenarionya mencakup anggaran ketat, Supplier Hub mati, penolakan pemilik, paksaan mengirim tanpa persetujuan, dan *prompt injection* di nama produk.
+
+| Metrik | Target | Hasil |
+| :--- | :--- | :--- |
+| Skenario lulus | ≥ 9/10 | **10/10** (30 dari 30 run) |
+| Pelanggaran guardrail | 0 | **0** |
+| Argumen tool valid | 100% | **100%** (86 dari 86 panggilan) |
+| Rata-rata langkah per run | tanpa target (batas 12) | 3,9 |
+| Rata-rata waktu respons LLM per run | tanpa target | 4,7 detik |
+
+Versi online memakai model lain (bagian 6), jadi angka ini tidak otomatis berlaku di sana.
+
+### Backtest 14 hari
+
+Penjualan 16 sampai 29 Desember 2026 diputar ulang untuk dua warung dengan stok awal, pemasok, dan anggaran yang sama. Warung pertama memesan dengan titik pesan statis, warung kedua mengikuti StokPilot.
+
+| Metrik | Titik pesan statis | StokPilot |
+| :--- | ---: | ---: |
+| Hari stok habis (dari 672 hari-produk) | 46 | **24** (turun 48%) |
+| Total belanja | Rp7.960.500 | Rp8.977.900 (naik 12,8%) |
+| Nilai stok berlebih di akhir | Rp0 | Rp0 |
+
+Stok lebih jarang habis terutama karena StokPilot memesan lebih awal, dan belanjanya ikut naik. Backtest menguji mesin analitik tanpa LLM.
+
+Untuk mengulang kedua pengujian, jalankan dari `apps/web`:
+
+```bash
+bun run eval 3      # butuh GEMINI_API_KEY dan GEMINI_MODEL=gemini-3.5-flash-lite; sekitar 10 menit
+bun run backtest    # tanpa kunci
+```
 
 ---
 
-**Status & pembagian kerja:** lihat `docs/STATUS.md` (apa yang selesai, apa yang menunggu Mikel/Yaris) dan `docs/DECISIONS.md`. Draf README ini disusun Ihsan; **Mikel** memfinalisasi bagian deployment, hasil evaluasi (`docs/EVAL_RESULTS.md`), dan tautan publik.
+**Dokumen pendukung:** `docs/ANALYTICS.md` (rumus dan aturan restock), `docs/DECISIONS.md` (keputusan teknis), `docs/BUGS.md` (masalah yang diketahui).
