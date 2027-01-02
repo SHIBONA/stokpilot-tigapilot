@@ -21,7 +21,7 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 - **8 tool nyata** (argumen divalidasi Zod, dieksekusi server): `get_inventory_status`, `get_sales_history`, `compute_restock_plan`, `search_supplier_offers`, `create_draft_purchase_orders`, `dispatch_purchase_order`, `update_inventory_pipeline`, `generate_restock_report`.
 - **Approval Center (human-in-the-loop)** — kartu per PO draf: pemasok, item, qty, harga satuan, subtotal, alasan, bilah anggaran; **Setujui Semua / Ubah (qty & pemasok) / Tolak (wajib alasan → agen merevisi)**. Tidak ada jalur pengiriman sebelum disetujui: `dispatch_purchase_order` menolak `APPROVAL_REQUIRED` bila status belum `APPROVED` atau `approval_token` tidak cocok.
 - **Eksekusi nyata setelah persetujuan** — PO dikirim ke Supplier Hub (nomor konfirmasi, idempoten per `po_id`), email PO via Resend (+ Discord webhook opsional), `on_order` bertambah, laporan **CSV/PDF** dari basis data, audit log `AGENT`/`HUMAN`/`SYSTEM` yang *append-only*.
-- **LLM Gemini 3.5 Flash Lite via endpoint OpenAI-compatible.** Di produksi provider `gemini` memanggil `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` (Bearer `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`) dengan *tool calling* dan JSON mode; bila `GEMINI_BASE_URL` kosong, provider memakai SDK `@google/genai`. Kode tetap mendukung urutan cadangan Groq → CipRouter → Harouter bila kuncinya diisi. Tanpa kunci LLM, agen berjalan dalam **mode deterministik**.
+- **LLM Gemini 3.5 Flash Lite via endpoint OpenAI-compatible.** Di produksi provider `gemini` memanggil `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` (Bearer `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`) dengan *tool calling* dan JSON mode; bila `GEMINI_BASE_URL` kosong, provider memakai SDK `@google/genai`. Kode tetap mendukung urutan cadangan Groq bila kuncinya diisi. Tanpa kunci LLM, agen berjalan dalam **mode deterministik**.
 - **UI responsif** 1280×720 & 390×844: `/preview` publik, `/login`, `/dashboard`, `/runs/[id]`, `/history` (filter status + log audit).
 
 ## 2. Tech Stack
@@ -33,7 +33,6 @@ Tim **TigaPilot** — Ihsan (ketua), Yaris, Mikel — GDGOC IPB Tech League 2026
 | Gemini API (OpenAI-compatible) | `gemini-3.5-flash-lite` | LLM produksi: `chat/completions` + *tool calling* via `fetch` |
 | `@google/genai` | 3.12.0 | Gemini native function calling (dipakai bila `GEMINI_BASE_URL` kosong) |
 | Groq API (Llama 3.3 70B) | — | LLM cadangan opsional (kompatibel OpenAI, via `fetch`; tidak diset di produksi) |
-| CipRouter, Harouter | layanan | Gateway LLM opsional (didukung kode; tidak dikonfigurasi di produksi saat ini) |
 | PostgreSQL (Supabase) / `pg` / PGlite | `pg` 8.23.1 / PGlite 0.6.4 | DB produksi + RLS / DB lokal Postgres WASM |
 | `pdf-lib` | 1.17.1 | Laporan PDF |
 | Fontsource Public Sans / Bricolage Grotesque / IBM Plex Mono / Libre Barcode 39 | 6.0.1 / 6.0.2 / 6.0.1 / 6.0.1 | Tipografi lokal |
